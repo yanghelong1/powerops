@@ -1,0 +1,49 @@
+<view class="page">
+  <view class="hero"><view class="brand">⚡ 电工运维助手</view><view class="sub">现场计算 · 故障排查 · 工程验收 · 运维记录</view><view class="version">PowerOps · 1.0.0</view></view>
+  <scroll-view class="tabs" scroll-x><view class="tab-row"><view wx:for="{{tabs}}" wx:key="id" class="tab {{active===item.id?'active':''}}" data-id="{{item.id}}" bindtap="switchTab">{{item.name}}</view></view></scroll-view>
+  <view class="panel">
+    <view class="heading">{{currentTitle}}</view><view class="desc">{{currentDesc}}</view>
+    <block wx:if="{{active==='power'}}">
+      <view class="field"><text>线电压 U（V）</text><input type="digit" data-key="u" value="{{form.u}}" bindinput="inputChange"/></view>
+      <view class="field"><text>有功功率 P（kW）</text><input type="digit" data-key="p" value="{{form.p}}" bindinput="inputChange"/></view>
+      <view class="field"><text>功率因数 cosφ</text><input type="digit" data-key="pf" value="{{form.pf}}" bindinput="inputChange"/></view>
+      <view class="field"><text>效率 η（%）</text><input type="digit" data-key="eff" value="{{form.eff}}" bindinput="inputChange"/></view>
+    </block>
+    <block wx:elif="{{active==='transformer'}}">
+      <view class="field"><text>变压器容量（kVA）</text><input type="digit" data-key="kva" value="{{form.kva}}" bindinput="inputChange"/></view><view class="field"><text>低压线电压（V）</text><input type="digit" data-key="tv" value="{{form.tv}}" bindinput="inputChange"/></view><view class="field"><text>实测电流（A）</text><input type="digit" data-key="ta" value="{{form.ta}}" bindinput="inputChange"/></view>
+    </block>
+    <block wx:elif="{{active==='cable'}}">
+      <view class="field"><text>线路单程长度（m）</text><input type="digit" data-key="length" value="{{form.length}}" bindinput="inputChange"/></view><view class="field"><text>负载电流（A）</text><input type="digit" data-key="current" value="{{form.current}}" bindinput="inputChange"/></view><view class="field"><text>截面（mm²）</text><picker range="{{sections}}" value="{{sectionIndex}}" bindchange="pickSection"><view class="picker">{{sections[sectionIndex]}} mm²</view></picker></view><view class="field"><text>导体材质</text><picker range="{{materials}}" value="{{materialIndex}}" bindchange="pickMaterial"><view class="picker">{{materials[materialIndex]}}</view></picker></view><view class="field"><text>线电压（V）</text><input type="digit" data-key="voltage" value="{{form.voltage}}" bindinput="inputChange"/></view><view class="field"><text>功率因数</text><input type="digit" data-key="pf" value="{{form.pf}}" bindinput="inputChange"/></view>
+    </block>
+    <block wx:elif="{{active==='resistance'}}">
+      <view class="field"><text>线路单程长度（m）</text><input type="digit" data-key="length" value="{{form.length}}" bindinput="inputChange"/></view><view class="field"><text>截面（mm²）</text><picker range="{{sections}}" value="{{sectionIndex}}" bindchange="pickSection"><view class="picker">{{sections[sectionIndex]}} mm²</view></picker></view><view class="field"><text>导体材质</text><picker range="{{materials}}" value="{{materialIndex}}" bindchange="pickMaterial"><view class="picker">{{materials[materialIndex]}}</view></picker></view><view class="field"><text>导体温度（℃）</text><input type="digit" data-key="temp" value="{{form.temp}}" bindinput="inputChange"/></view><view class="field"><text>运行电流（A）</text><input type="digit" data-key="current" value="{{form.current}}" bindinput="inputChange"/></view><view class="field"><text>每天运行小时数</text><input type="digit" data-key="hours" value="{{form.hours}}" bindinput="inputChange"/></view><view class="field"><text>每月运行天数</text><input type="digit" data-key="days" value="{{form.days}}" bindinput="inputChange"/></view><view class="field"><text>电价（元/kWh）</text><input type="digit" data-key="tariff" value="{{form.tariff}}" bindinput="inputChange"/></view>
+    </block>
+    <block wx:elif="{{active==='ampacity'}}">
+      <view class="field"><text>导体材质</text><picker range="{{materials}}" value="{{materialIndex}}" bindchange="pickMaterial"><view class="picker">{{materials[materialIndex]}}</view></picker></view><view class="field"><text>截面（mm²）</text><picker range="{{sections}}" value="{{sectionIndex}}" bindchange="pickSection"><view class="picker">{{sections[sectionIndex]}} mm²</view></picker></view><view class="field"><text>环境温度（℃）</text><input type="digit" data-key="ambient" value="{{form.ambient}}" bindinput="inputChange"/></view><view class="field"><text>成束修正系数</text><input type="digit" data-key="group" value="{{form.group}}" bindinput="inputChange"/></view><view class="field"><text>载流导体根数（2 或 3）</text><input type="number" data-key="cores" value="{{form.cores}}" bindinput="inputChange"/></view>
+    </block>
+    <block wx:elif="{{active==='recommend'}}">
+      <view class="field"><text>供电方式</text><picker range="{{phases}}" value="{{phaseIndex}}" bindchange="pickPhase"><view class="picker">{{phases[phaseIndex]}}</view></picker></view><view class="field"><text>系统电压（V）</text><input type="digit" data-key="voltage" value="{{form.voltage}}" bindinput="inputChange"/></view><view class="field"><text>负载电流（A）</text><input type="digit" data-key="current" value="{{form.current}}" bindinput="inputChange"/></view><view class="field"><text>线路单程长度（m）</text><input type="digit" data-key="length" value="{{form.length}}" bindinput="inputChange"/></view><view class="field"><text>功率因数</text><input type="digit" data-key="pf" value="{{form.pf}}" bindinput="inputChange"/></view><view class="field"><text>导体运行温度（℃）</text><input type="digit" data-key="temp" value="{{form.temp}}" bindinput="inputChange"/></view><view class="field"><text>允许电压降（%）</text><input type="digit" data-key="drop" value="{{form.drop}}" bindinput="inputChange"/></view>
+    </block>
+    <block wx:elif="{{active==='fault'}}">
+      <view class="field"><text>选择故障现象</text><picker range="{{faultNames}}" value="{{faultIndex}}" bindchange="pickFault"><view class="picker">{{faultNames[faultIndex]}}</view></picker></view>
+    </block>
+    <block wx:elif="{{active==='check'}}">
+      <view wx:for="{{checkItems}}" wx:key="*this" class="check-item"><checkbox value="{{item}}" checked="{{checkedItems.indexOf(item)>-1}}" data-item="{{item}}" bindtap="toggleCheck"/>{{item}}</view>
+      <button class="minor" bindtap="clearChecks">清空勾选</button>
+    </block>
+    <block wx:elif="{{active==='records'}}">
+      <view class="field"><text>站点 / 机房名称</text><input data-key="site" value="{{record.site}}" bindinput="recordInput"/></view><view class="field"><text>设备名称 / 编号</text><input data-key="device" value="{{record.device}}" bindinput="recordInput"/></view><view class="field"><text>现场情况 / 检查内容</text><textarea data-key="desc" value="{{record.desc}}" bindinput="recordInput"/></view><view class="field"><text>处理措施 / 整改内容</text><textarea data-key="action" value="{{record.action}}" bindinput="recordInput"/></view>
+      <button class="minor" bindtap="saveRecord">保存现场记录</button><view wx:for="{{records}}" wx:key="id" class="history-item"><text>{{item.site}} · {{item.device}}</text><text>{{item.time}}</text><text>{{item.desc}}</text></view>
+    </block>
+    <block wx:elif="{{active==='history'}}">
+      <view wx:for="{{history}}" wx:key="id" class="history-item"><text class="history-title">{{item.title}}</text><text>{{item.time}}</text><text>{{item.result}}</text></view><view wx:if="{{!history.length}}" class="empty">暂无计算历史记录</view><button class="minor" bindtap="clearHistory">清空历史</button>
+    </block>
+    <block wx:else>
+      <view class="notice">请先选择工具功能。</view>
+    </block>
+    <button wx:if="{{active!=='check'&&active!=='records'&&active!=='history'}}" class="primary" bindtap="calculate">开始计算</button>
+    <view wx:if="{{result}}" class="result"><view class="result-title">计算结果</view><text selectable>{{result}}</text></view>
+  </view>
+  <view class="foot">制作人：杨和龙</view>
+  <view class="disclaimer">计算结果仅供现场初步估算，不能替代设计计算、厂家数据和现行标准校核。电气作业须由具备相应资质人员按安全规程实施。</view>
+</view>
