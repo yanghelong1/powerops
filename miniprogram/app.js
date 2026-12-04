@@ -1,0 +1,1 @@
+App({globalData:{appName:'电工运维助手',version:'1.0.0'}});
