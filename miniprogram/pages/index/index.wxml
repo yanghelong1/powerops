@@ -33,16 +33,6 @@
       <view class="field"><text>目标后备时间（小时）</text><input type="digit" data-key="bTarget" value="{{form.bTarget}}" bindinput="inputChange"/></view>
       <view class="notice">默认示例：2组并联、每组500Ah、负载100A。健康系数和放电修正系数需根据电池测试结果、温度、放电倍率及厂家资料调整，不应直接套用默认值作为验收依据。</view>
     </block>
-    <block wx:elif="{{active==='batteryIR'}}">
-      <view class="field"><text>并联电池组数量（组）</text><input type="number" data-key="irGroups" value="{{form.irGroups}}" bindinput="inputChange"/></view>
-      <view class="field"><text>每组电池数量（只）</text><input type="number" data-key="irPerGroup" value="{{form.irPerGroup}}" bindinput="inputChange"/></view>
-      <view class="field"><text>同型号健康电池参考内阻（mΩ，可选）</text><input type="digit" data-key="irBaseline" value="{{form.irBaseline}}" bindinput="inputChange"/></view>
-      <view class="field"><text>偏高提醒阈值（参考值百分比）</text><input type="digit" data-key="irWarn" value="{{form.irWarn}}" bindinput="inputChange"/></view>
-      <view class="field"><text>明显偏高阈值（参考值百分比）</text><input type="digit" data-key="irSevere" value="{{form.irSevere}}" bindinput="inputChange"/></view>
-      <view class="field"><text>组间中位数差异提醒阈值（%）</text><input type="digit" data-key="irGroupDiff" value="{{form.irGroupDiff}}" bindinput="inputChange"/></view>
-      <view class="field"><text>逐只输入内阻读数（mΩ）</text><textarea data-key="irReadings" value="{{form.irReadings}}" bindinput="inputChange" placeholder="先输入第1组全部电池，再输入第2组；空格、换行或逗号分隔" auto-height="true"/></view>
-      <view class="notice">默认按2组×24只，共48个数值。参考内阻填0时，以本次数据中位数筛查离群值，不能据此判断整组是否普遍老化。</view>
-    </block>
     <block wx:elif="{{active==='fault'}}">
       <view class="field"><text>选择故障现象</text><picker range="{{faultNames}}" value="{{faultIndex}}" bindchange="pickFault"><view class="picker">{{faultNames[faultIndex]}}</view></picker></view>
     </block>
