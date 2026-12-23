@@ -81,6 +81,8 @@ page {
   font-size: 24rpx;
 }
 .history-title { font-weight: 700; }
+.records-title { font-size: 27rpx; font-weight: 700; color: #43576b; margin-top: 30rpx; }
+.delete-btn { margin-top: 12rpx; margin-left: 0; color: #b33a36; background: #fff1f0; font-size: 23rpx; line-height: 1.8; }
 .empty, .notice { color: #68798b; padding: 24rpx 0; }
 .foot { text-align: center; color: #8190a0; font-size: 23rpx; margin: 28rpx 0 10rpx; }
 .disclaimer { margin: 0 30rpx; color: #8a969f; font-size: 21rpx; line-height: 1.6; text-align: center; }
