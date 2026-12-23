@@ -106,3 +106,5 @@ page {
 .export-btn { margin-bottom: 12rpx; }
 
 .history-photo { width: 30% !important; margin: 1%; }
+
+.report-btn { background: #e8f3ec; color: #23633d; margin-top: 14rpx; margin-bottom: 4rpx; }
