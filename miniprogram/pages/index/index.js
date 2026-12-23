@@ -1,17 +1,27 @@
 const sections=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400];
 const cu=[14,19,25,32,43,57,75,92,110,140,170,192,219,248,291,334,387];
 const al=[0,15,20,25,34,45,59,73,87,110,134,151,173,196,230,264,306];
+const faultNames=['断路器 / 端子发热','低压断路器频繁跳闸','UPS 报相序错误','零线电流异常','变压器温度偏高','交流电压偏低 / 偏高','三相缺相 / 电压不平衡','绝缘电阻偏低 / 漏电保护动作','UPS 频繁告警 / 旁路运行','蓄电池组电压异常','发电机无法启动 / 输出异常','机房设备温度高 / 风机异常','通信电源模块故障 / 整流模块离线','动环监控数据异常 / 设备离线'];
 const faultText=[
-'可能原因：接触电阻增大、螺栓松动、压接不良、负荷过大或触点老化。建议核对负荷及三相平衡；热成像比较同类点温差。停电、验电并落实安全措施后检查，禁止带负荷紧固端子。',
-'记录跳闸时间、负荷及脱扣指示；核查过载、短路、接地、绝缘下降或启动冲击。不得反复强行合闸或擅自调大保护整定值。',
-'核对UPS输入制式和相序要求；由合格人员使用相序表核实输入端，并逐点核对端子、标识和接线图。不能只凭颜色判断相序。',
-'检查三相负荷、非线性负载及三次谐波；核实N与PE是否在规定位置分开。严禁将N与PE随意短接。',
-'核对铭牌温升限值、测点、负荷率、环境温度和冷却条件；检查风道积尘、风机、三相不平衡及接头局部过热。'
+'先记录发热点位置、负荷电流和环境温度；用热成像对比同类端子及三相温差，检查负荷是否超额、接头是否氧化或压接不良。停电、验电并落实安全措施后检查紧固和接触面，严禁带负荷紧固。',
+'记录跳闸时间、负荷变化和脱扣器指示；核查过载、短路、接地故障、绝缘下降及电机启动冲击。检查下级回路是否有故障和保护配合是否正确。不得反复强行合闸或擅自调大整定值。',
+'先确认UPS厂家要求的输入相序和供电制式；由合格人员使用相序表核实输入端，再按图纸核对端子和标识。检查是否缺相或电压异常，不能只凭导线颜色判断相序。',
+'分别测量三相电流和N线电流，检查三相负荷不平衡、单相开关电源等非线性负载及谐波影响；核对N线连接。严禁将N与PE随意短接。',
+'核对负荷率、环境温度、测温位置和厂家温升限值；检查风道积尘、风机运行、三相不平衡及接头局部过热。结合历史温度趋势判断是否持续升温。',
+'使用合格仪表在设备进线端和重要负载端测量电压，比较空载与带载数值；检查上级供电、线路压降、接头发热及负荷突变。记录测量时间和负载，不要仅凭监控单点读数判断。',
+'测量三相线电压、相电压和电流，核查熔断器、断路器触头、电缆接头及上级电源；确认缺相位置后再处理。缺相运行可能造成电机和电源设备过热，应按规程停运故障回路。',
+'先确认漏保动作回路和报警记录；由合格人员分段隔离负载，检查电缆受潮、绝缘破损、设备滤波器泄漏及N/PE混接。绝缘测试前应按设备要求断开敏感电子设备，严禁带电测绝缘。',
+'查看UPS告警代码、输入输出电压频率、负载率和事件记录；检查输入电源质量、电池状态、风扇及散热通道。确认旁路条件和负载风险后按厂家手册处理，不要随意切换运行模式。',
+'测量整组及单体浮充电压，比较各单体差异并检查连接点温升、熔断器和电池支路电流；核对充电模块参数、环境温度和电池年限。异常单体应进一步做容量/内阻测试，不能只凭浮充电压判定容量合格。',
+'检查启动电源电压、控制回路、急停状态、燃油/机油/冷却液及启动告警；启动后核对输出电压、频率和相序。涉及燃油、旋转部件和带电输出时按发电机操作规程执行。',
+'检查空调运行模式、设定温度、滤网和回风是否受阻；核对设备进风/出风温度、风机状态及机柜风道。确认是否存在热风回流或局部热点，不能通过随意开孔破坏机房消防和密封要求。',
+'查看整流模块告警灯、模块输出电流和监控告警；检查交流输入、模块插接、直流母排电压及负载分配。更换或插拔模块前确认系统冗余和厂家热插拔要求，避免造成直流母线中断。',
+'先核对现场设备电源和运行状态，再检查通信链路、网线/光纤、端口指示、交换机供电及地址配置；对比动环主机与现场仪表读数，排除传感器损坏或通信中断。变更网络配置前做好记录和回退准备。'
 ];
 const checks=['核对设备铭牌、型号、额定电压/电流及设计参数','检查电缆型号、截面、敷设方式和保护管规格','检查端子压接、螺栓紧固、相色标识及相序','核查N线与PE线分设及接地连续性','核查断路器额定值、分断能力和保护整定','测量绝缘电阻、接地电阻并记录仪表及环境条件','检查浪涌保护器型号、后备保护及接地引线','核对基础尺寸、混凝土强度等级及预埋件','检查防火封堵、防水和防小动物措施','整理隐蔽工程照片、试验报告、竣工图和整改记录'];
 const defaults={u:'380',p:'30',pf:'0.85',eff:'95',kva:'630',tv:'400',ta:'500',length:'100',current:'60',voltage:'380',temp:'70',hours:'24',days:'30',tariff:'0.8',ambient:'30',group:'1',cores:'3',drop:'5',bLoad:'100',bGroups:'2',bAh:'500',bHealth:'90',bFactor:'85',bTarget:'8'};
 Page({
- data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'history',name:'计算历史'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'},{id:'records',name:'现场记录'},{id:'battery',name:'电池后备时间'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames:['断路器 / 端子发热','低压断路器频繁跳闸','UPS 报相序错误','零线电流异常','变压器温度偏高'],faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:''},checkedItems:[],checkItems:checks},
+ data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'history',name:'计算历史'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'},{id:'records',name:'现场记录'},{id:'battery',name:'电池后备时间'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames,faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:''},checkedItems:[],checkItems:checks},
  onLoad(){this.setTabTitle('power')},
  setTabTitle(id){const map={power:['三相功率 / 电流计算','根据功率、电压、功率因数和效率估算电流。'],transformer:['变压器额定电流与负载率','估算变压器低压侧额定电流及负载率。'],cable:['三相线路电压降估算','按导体电阻分量进行初步估算。'],resistance:['电缆电阻与线损','计算导体电阻、线路损耗功率及估算电费。'],ampacity:['铜 / 铝电缆载流量估算','参考值按PVC 70℃、30℃环境，须结合实际敷设条件复核。'],recommend:['电缆截面自动推荐','同时按估算载流量和电压降筛选最小截面。'],history:['电缆计算历史','成功计算自动保存在本机。'],fault:['常见故障排查','仅提供排查方向，操作须遵守安全规程。'],check:['配电 / 光伏工程验收清单','勾选已完成的现场核查项目。'],records:['现场运维记录','记录巡检、故障处理、设备测量和整改情况。'],battery:['通信机房蓄电池后备时间计算','按-48V直流负载、并联电池组容量及修正系数估算后备时间。']};this.setData({currentTitle:map[id][0],currentDesc:map[id][1],result:''})},
  switchTab(e){const id=e.currentTarget.dataset.id;this.setData({active:id});this.setTabTitle(id)},
@@ -22,6 +32,7 @@ Page({
  clearChecks(){this.setData({checkedItems:[],result:'已清空勾选。'})},
  saveHistory(title,result){let a=[{id:Date.now(),title,time:new Date().toLocaleString(),result},...this.data.history].slice(0,100);wx.setStorageSync('po_history',a);this.setData({history:a})},
  saveRecord(){const r=this.data.record;if(!r.site&&!r.device&&!r.desc&&!r.action){wx.showToast({title:'请至少填写一项内容',icon:'none'});return}let a=[{id:Date.now(),time:new Date().toLocaleString(),...r},...this.data.records];wx.setStorageSync('po_records',a);this.setData({records:a,record:{site:'',device:'',desc:'',action:''}});wx.showToast({title:'保存成功'})},
+ deleteRecord(e){const id=String(e.currentTarget.dataset.id);wx.showModal({title:'删除现场记录',content:'确定删除这条现场记录吗？删除后无法恢复。',success:res=>{if(res.confirm){const a=this.data.records.filter(item=>String(item.id)!==id);wx.setStorageSync('po_records',a);this.setData({records:a});wx.showToast({title:'已删除'})}}})},
  clearHistory(){wx.showModal({title:'确认清空',content:'确定清空全部计算历史吗？',success:r=>{if(r.confirm){wx.removeStorageSync('po_history');this.setData({history:[]})}}})},
  calculate(){const f=this.data.form,n=k=>Number(f[k]),rho=this.data.materialIndex===0?.0175:.0282,alpha=this.data.materialIndex===0?.00393:.00403,s=this.data.sections[this.data.sectionIndex],len=n('length'),i=n('current'),u=n('voltage'),pf=n('pf');let result='';
  if(this.data.active==='power'){const amps=n('p')*1000/(Math.sqrt(3)*n('u')*n('pf')*(n('eff')/100));result='估算线电流：'+amps.toFixed(2)+' A';}
@@ -30,6 +41,7 @@ Page({
  if(this.data.active==='resistance'){const r=rho*len/s*(1+alpha*(n('temp')-20));const watts=3*i*i*r;const kwh=watts/1000*n('hours')*n('days');result='单程每相电阻：'+r.toFixed(5)+' Ω；三相平衡线损：'+watts.toFixed(2)+' W；月损耗电量：'+kwh.toFixed(2)+' kWh；估算电费：'+(kwh*n('tariff')).toFixed(2)+' 元';}
  if(this.data.active==='ampacity'){const idx=this.data.sectionIndex,base=(this.data.materialIndex===0?cu:al)[idx];if(!base){wx.showToast({title:'该规格暂无铝缆参考值',icon:'none'});return}const tf=({25:1.06,30:1,35:.94,40:.87,45:.79,50:.71})[n('ambient')]||1;const core=n('cores')===2?1.15:1;result='修正后估算载流量：'+(base*tf*core*n('group')).toFixed(1)+' A（基准 '+base+' A）';}
  if(this.data.active==='recommend'){const phase=this.data.phaseIndex===0?3:1,limit=n('drop'),tempFactor=({25:1.06,30:1,35:.94,40:.87,45:.79,50:.71})[n('ambient')]||1;const coreFactor=phase===1?1.15:1;let outputs=[];[['铜芯',cu,.0175,.00393],['铝芯',al,.0282,.00403]].forEach(([name,arr,r20,a])=>{const found=sections.map((x,k)=>({s:x,amp:arr[k]*tempFactor*coreFactor,drop:(phase===3?Math.sqrt(3):2)*i*r20*(1+a*(n('temp')-20))*len/x*pf/u*100})).find(x=>arr[sections.indexOf(x.s)]>0&&x.amp>=i&&x.drop<=limit);outputs.push(name+'：'+(found?found.s+' mm²（载流量 '+found.amp.toFixed(1)+' A，压降 '+found.drop.toFixed(2)+'%）':'未找到满足条件的规格'));});result=outputs.join('\n');}
+ if(this.data.active==='fault'){result='【故障现象】\\n'+faultNames[this.data.faultIndex]+'\\n【排查建议】\\n'+faultText[this.data.faultIndex]+'\\n【现场记录建议】\\n记录故障发生时间、设备型号/编号、告警代码、测量数据、负载状态及处理前后变化；无法确认原因时先保留告警和测量记录，按规程升级处理。';}
  if(this.data.active==='battery'){
   const load=n('bLoad'),groups=n('bGroups'),ah=n('bAh'),health=n('bHealth')/100,factor=n('bFactor')/100,target=n('bTarget');
   if(!(load>0&&groups>0&&ah>0&&health>0&&health<=1&&factor>0&&factor<=1&&target>0)){
