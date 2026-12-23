@@ -54,7 +54,7 @@
         <text>{{item.time}}</text>
         <text>{{item.desc}}</text>
         <text wx:if="{{item.action}}">处理措施：{{item.action}}</text>
-        <view class="photo-list" wx:if="{{item.photos.length}}"><image wx:for="{{item.photos}}" wx:for-item="photo" wx:key="*this" src="{{photo}}" mode="aspectFill"/></view>
+        <view class="photo-list" wx:if="{{item.photos && item.photos.length}}"><image class="history-photo" wx:for="{{item.photos}}" wx:for-item="photo" wx:key="*this" src="{{photo}}" mode="aspectFill"/></view>
         <button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">删除这条记录</button>
       </view>
     </block>
