@@ -72,7 +72,10 @@ page {
   line-height: 1.7;
 }
 .result-title { font-weight: 700; margin-bottom: 12rpx; color: #135d91; }
-.check-item { padding: 16rpx 0; border-bottom: 1rpx solid #edf1f5; font-size: 25rpx; }
+.check-item { display: flex; flex-direction: row; align-items: flex-start; padding: 20rpx 4rpx; border-bottom: 1rpx solid #edf1f5; font-size: 26rpx; line-height: 1.65; color: #26394b; }
+.check-box { flex: none; width: 38rpx; height: 38rpx; box-sizing: border-box; margin: 2rpx 18rpx 0 0; border: 3rpx solid #8293a3; border-radius: 7rpx; background: #ffffff; color: #ffffff; font-size: 29rpx; font-weight: 700; line-height: 33rpx; text-align: center; }
+.check-box.is-checked { border-color: #1769aa; background: #1769aa; color: #ffffff; }
+.check-label { flex: 1; min-width: 0; }
 .history-item {
   padding: 18rpx 0;
   border-bottom: 1rpx solid #edf1f5;
