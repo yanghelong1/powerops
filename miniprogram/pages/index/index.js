@@ -18,10 +18,46 @@ const faultText=[
 '查看整流模块告警灯、模块输出电流和监控告警；检查交流输入、模块插接、直流母排电压及负载分配。更换或插拔模块前确认系统冗余和厂家热插拔要求，避免造成直流母线中断。',
 '先核对现场设备电源和运行状态，再检查通信链路、网线/光纤、端口指示、交换机供电及地址配置；对比动环主机与现场仪表读数，排除传感器损坏或通信中断。变更网络配置前做好记录和回退准备。'
 ];
-const checks=['核对设备铭牌、型号、额定电压/电流及设计参数','检查电缆型号、截面、敷设方式和保护管规格','检查端子压接、螺栓紧固、相色标识及相序','核查N线与PE线分设及接地连续性','核查断路器额定值、分断能力和保护整定','测量绝缘电阻、接地电阻并记录仪表及环境条件','检查浪涌保护器型号、后备保护及接地引线','核对基础尺寸、混凝土强度等级及预埋件','检查防火封堵、防水和防小动物措施','整理隐蔽工程照片、试验报告、竣工图和整改记录'];
+const checks=[
+'核对施工图、设计变更、技术交底及设备材料清单，确认现场与批准文件一致',
+'核对设备铭牌、型号、规格、额定电压、额定电流、容量及出厂合格证',
+'检查配电柜、箱体安装位置、垂直度、水平度、固定方式及操作检修空间',
+'检查柜门开启、锁具、门板跨接软铜线及柜体保护接地',
+'检查柜内元器件型号、规格、安装方向及排列是否符合设计要求',
+'核查母排规格、相序排列、相色标识、绝缘支撑及相间/对地净距',
+'检查母排搭接面处理、连接螺栓规格、紧固标记及扭矩记录',
+'检查断路器额定电流、分断能力、脱扣器型号及上下级保护配合',
+'核对保护定值、短路/过载/接地保护功能及整定记录',
+'检查隔离开关、熔断器、接触器和剩余电流保护器动作及联锁功能',
+'检查电缆型号、芯数、截面、额定电压、阻燃等级及合格证明',
+'检查电缆桥架、线槽、保护管规格、支架间距、固定和防腐情况',
+'检查电缆敷设路径、弯曲半径、排列、分层、绑扎及机械防护',
+'检查电缆进出柜孔洞封堵、护口、固定夹及防水防火措施',
+'检查电缆终端头、中间接头制作质量、相色标识和压接可靠性',
+'检查导线端头压接、线号、端子排编号、接线图一致性及线芯余量',
+'核查N线与PE线分设、接地干线连续性及不得混接要求',
+'检查设备外壳、桥架、金属管道、柜体等保护接地连接',
+'测量接地电阻并记录测试仪器、测试点、环境及实测值',
+'按设备要求测量线路/设备绝缘电阻，记录测试电压、回路及结果',
+'核对相序、三相电压、相间电压及电源频率，检查有无缺相',
+'检查通电前绝缘、接地、紧固、回路标识及送电条件确认记录',
+'进行断路器分合闸、机械/电气联锁、急停及控制回路功能试验',
+'检查仪表、指示灯、计量回路、互感器变比/极性及二次接线',
+'检查浪涌保护器规格、状态指示、前级保护及接地引线长度',
+'检查变压器基础、固定、通风散热、温控装置及高低压连接',
+'检查UPS输入输出、旁路切换、告警、负载及电池连接和极性',
+'检查蓄电池组型号、数量、单体电压、连接扭矩及组端电压记录',
+'检查发电机启动、空载/带载试验、输出电压频率及ATS切换记录',
+'检查光伏组件、支架、直流电缆、连接器、极性及防水防雷措施',
+'检查防火分隔、封堵材料、消防通道、警示标识及防小动物措施',
+'检查设备编号、回路名称、危险警示、操作规程和接地标识',
+'核对试运行记录、温升/负载测量、异常告警及遗留问题清单',
+'核对竣工图、隐蔽工程记录、材料报告、试验报告、说明书及培训移交资料',
+'记录不合格项、整改责任人、整改期限、复验结果及验收签字'
+];
 const defaults={u:'380',p:'30',pf:'0.85',eff:'95',kva:'630',tv:'400',ta:'500',length:'100',current:'60',voltage:'380',temp:'70',hours:'24',days:'30',tariff:'0.8',ambient:'30',group:'1',cores:'3',drop:'5',bLoad:'100',bGroups:'2',bAh:'500',bHealth:'90',bFactor:'85',bTarget:'8'};
 Page({
- data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'battery',name:'电池后备时间'},{id:'history',name:'计算历史'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'},{id:'records',name:'现场记录'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames,faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:'',photos:[]},checkedItems:[],checkItems:checks},
+ data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'battery',name:'电池后备时间'},{id:'history',name:'计算历史'},{id:'records',name:'现场记录'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames,faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:'',photos:[]},checkedItems:[],checkItems:checks},
  onLoad(){this.setTabTitle('power')},
  setTabTitle(id){const map={power:['三相功率 / 电流计算','根据功率、电压、功率因数和效率估算电流。'],transformer:['变压器额定电流与负载率','估算变压器低压侧额定电流及负载率。'],cable:['三相线路电压降估算','按导体电阻分量进行初步估算。'],resistance:['电缆电阻与线损','计算导体电阻、线路损耗功率及估算电费。'],ampacity:['铜 / 铝电缆载流量估算','参考值按PVC 70℃、30℃环境，须结合实际敷设条件复核。'],recommend:['电缆截面自动推荐','同时按估算载流量和电压降筛选最小截面。'],history:['电缆计算历史','成功计算自动保存在本机。'],fault:['常见故障排查','仅提供排查方向，操作须遵守安全规程。'],check:['配电 / 光伏工程验收清单','勾选已完成的现场核查项目。'],records:['现场运维记录','记录巡检、故障处理、设备测量和整改情况。'],battery:['通信机房蓄电池后备时间计算','按-48V直流负载、并联电池组容量及修正系数估算后备时间。']};this.setData({currentTitle:map[id][0],currentDesc:map[id][1],result:''})},
  switchTab(e){const id=e.currentTarget.dataset.id;this.setData({active:id});this.setTabTitle(id)},
