@@ -39,12 +39,12 @@ Page({
   const sorted=values.slice().sort((a,b)=>a-b);
   const median=a=>{const z=a.slice().sort((x,y)=>x-y),m=Math.floor(z.length/2);return z.length%2?z[m]:(z[m-1]+z[m])/2;};
   const avg=values.reduce((a,b)=>a+b,0)/values.length,mid=median(values),min=sorted[0],max=sorted[sorted.length-1],ref=baseline>0?baseline:mid,high=[],severeList=[];
-  values.forEach((v,i)=>{const ratio=v/ref;if(ratio>=severe)severeList.push({no:i+1,v,ratio});else if(ratio>=warn)high.push({no:i+1,v,ratio});});
+  values.forEach((v,i)=>{const ratio=v/ref,item={no:i+1,group:Math.floor(i/per)+1,cell:i%per+1,v,ratio};if(ratio>=severe)severeList.push(item);else if(ratio>=warn)high.push(item);});
   const groupStats=[];
   for(let g=0;g<groups;g++){const a=values.slice(g*per,(g+1)*per);groupStats.push({name:'第'+(g+1)+'组',avg:a.reduce((x,y)=>x+y,0)/a.length,median:median(a),min:Math.min(...a),max:Math.max(...a)});}
   const gm=groupStats.map(x=>x.median),gMin=Math.min(...gm),gMax=Math.max(...gm),gDiff=groups>1?((gMax-gMin)/((gMax+gMin)/2)*100):0;
   const lines=groupStats.map(x=>x.name+'：中位数 '+x.median.toFixed(2)+' mΩ，平均值 '+x.avg.toFixed(2)+' mΩ，范围 '+x.min.toFixed(2)+'～'+x.max.toFixed(2)+' mΩ');
-  const fmt=a=>a.length?a.map(x=>'#'+x.no+'（'+x.v.toFixed(2)+' mΩ，基准的'+(x.ratio*100).toFixed(0)+'%）').join('、'):'无';
+  const fmt=a=>a.length?a.map(x=>'第'+x.group+'组第'+x.cell+'只（总编号#'+x.no+'，'+x.v.toFixed(2)+' mΩ，基准的'+(x.ratio*100).toFixed(0)+'%）').join('；'):'无';
   result='【整组统计】\n电池数量：'+expected+' 只；平均内阻：'+avg.toFixed(2)+' mΩ；中位数：'+mid.toFixed(2)+' mΩ；最大/最小：'+max.toFixed(2)+' / '+min.toFixed(2)+' mΩ\n分析基准：'+(baseline>0?'用户输入参考值 '+baseline.toFixed(2)+' mΩ':'本组数据中位数 '+mid.toFixed(2)+' mΩ（仅用于找离群值）')+'\n【分组比较】\n'+lines.join('\n')+'\n组间中位数差异：'+gDiff.toFixed(1)+'%（提醒阈值 '+groupLimit.toFixed(1)+'%）'+(gDiff>groupLimit?'，建议检查组间一致性及连接条件。':'')+'\n【异常电池筛查】\n明显偏高（≥'+(severe*100).toFixed(0)+'%基准）：'+fmt(severeList)+'\n偏高提醒（≥'+(warn*100).toFixed(0)+'%基准）：'+fmt(high)+'\n【结论提示】\n'+(severeList.length?'发现明显偏高读数，建议复测并检查连接点、温度及电池状态。':high.length?'存在偏高读数，建议重点复测并跟踪趋势。':'未发现超过当前相对阈值的单体读数。');
   if(baseline===0)result+='\n未输入厂家/同型号健康电池参考值，只能筛查离群值，不能判断整组是否普遍老化。';
   result+='\n内阻阈值仅为可调整的筛查参数，不是通用报废标准。内阻不能单独替代容量放电测试。';
