@@ -55,7 +55,7 @@
         <text>{{item.desc}}</text>
         <text wx:if="{{item.action}}">处理措施：{{item.action}}</text>
         <view class="photo-list" wx:if="{{item.photos && item.photos.length}}"><image class="history-photo" wx:for="{{item.photos}}" wx:for-item="photo" wx:key="*this" src="{{photo}}" mode="aspectFill"/></view>
-        <button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">删除这条记录</button>
+        <button class="minor report-btn" size="mini" data-id="{{item.id}}" bindtap="exportSingleReport">生成巡检报告（Word）</button><button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">删除这条记录</button>
       </view>
     </block>
     <block wx:elif="{{active==='history'}}">
@@ -67,6 +67,6 @@
     <button wx:if="{{active!=='check'&&active!=='records'&&active!=='history'}}" class="primary" bindtap="calculate">{{active==='fault'?'开始排查':'开始计算'}}</button>
     <view wx:if="{{result}}" class="result"><view class="result-title">计算结果</view><text selectable>{{result}}</text></view>
   </view>
-  <view class="foot">制作人：杨和龙</view>
+  <view class="foot">开发者：盘锦移动无线动力中心</view>
   <view class="disclaimer">计算结果仅供现场初步估算，不能替代设计计算、厂家数据和现行标准校核。电气作业须由具备相应资质人员按安全规程实施。</view>
 </view>
