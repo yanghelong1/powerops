@@ -35,6 +35,7 @@
     </block>
     <block wx:elif="{{active==='fault'}}">
       <view class="field"><text>选择故障现象</text><picker range="{{faultNames}}" value="{{faultIndex}}" bindchange="pickFault"><view class="picker">{{faultNames[faultIndex]}}</view></picker></view>
+      <view class="notice">请选择最接近的故障现象，点击“开始排查”查看现场检查顺序和注意事项。排查建议用于辅助判断，不代替设备厂家手册和现场安全规程。</view>
     </block>
     <block wx:elif="{{active==='check'}}">
       <view wx:for="{{checkItems}}" wx:key="*this" class="check-item"><checkbox value="{{item}}" checked="{{checkedItems.indexOf(item)>-1}}" data-item="{{item}}" bindtap="toggleCheck"/>{{item}}</view>
@@ -42,7 +43,16 @@
     </block>
     <block wx:elif="{{active==='records'}}">
       <view class="field"><text>站点 / 机房名称</text><input data-key="site" value="{{record.site}}" bindinput="recordInput"/></view><view class="field"><text>设备名称 / 编号</text><input data-key="device" value="{{record.device}}" bindinput="recordInput"/></view><view class="field"><text>现场情况 / 检查内容</text><textarea data-key="desc" value="{{record.desc}}" bindinput="recordInput"/></view><view class="field"><text>处理措施 / 整改内容</text><textarea data-key="action" value="{{record.action}}" bindinput="recordInput"/></view>
-      <button class="minor" bindtap="saveRecord">保存现场记录</button><view wx:for="{{records}}" wx:key="id" class="history-item"><text>{{item.site}} · {{item.device}}</text><text>{{item.time}}</text><text>{{item.desc}}</text></view>
+      <button class="minor" bindtap="saveRecord">保存现场记录</button>
+      <view class="records-title">已保存的现场记录（{{records.length}}）</view>
+      <view wx:if="{{!records.length}}" class="empty">暂无现场记录</view>
+      <view wx:for="{{records}}" wx:key="id" class="history-item">
+        <text class="history-title">{{item.site}} · {{item.device}}</text>
+        <text>{{item.time}}</text>
+        <text>{{item.desc}}</text>
+        <text wx:if="{{item.action}}">处理措施：{{item.action}}</text>
+        <button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">删除这条记录</button>
+      </view>
     </block>
     <block wx:elif="{{active==='history'}}">
       <view wx:for="{{history}}" wx:key="id" class="history-item"><text class="history-title">{{item.title}}</text><text>{{item.time}}</text><text>{{item.result}}</text></view><view wx:if="{{!history.length}}" class="empty">暂无计算历史记录</view><button class="minor" bindtap="clearHistory">清空历史</button>
@@ -50,7 +60,7 @@
     <block wx:else>
       <view class="notice">请先选择工具功能。</view>
     </block>
-    <button wx:if="{{active!=='check'&&active!=='records'&&active!=='history'}}" class="primary" bindtap="calculate">开始计算</button>
+    <button wx:if="{{active!=='check'&&active!=='records'&&active!=='history'}}" class="primary" bindtap="calculate">{{active==='fault'?'开始排查':'开始计算'}}</button>
     <view wx:if="{{result}}" class="result"><view class="result-title">计算结果</view><text selectable>{{result}}</text></view>
   </view>
   <view class="foot">制作人：杨和龙</view>
