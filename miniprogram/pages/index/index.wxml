@@ -38,7 +38,7 @@
       <view class="notice">请选择最接近的故障现象，点击“开始排查”查看现场检查顺序和注意事项。排查建议用于辅助判断，不代替设备厂家手册和现场安全规程。</view>
     </block>
     <block wx:elif="{{active==='check'}}">
-      <view wx:for="{{checkItems}}" wx:key="*this" class="check-item" data-item="{{item}}" bindtap="toggleCheck"><view class="check-box {{checkedItems.indexOf(item)>-1?'is-checked':''}}">{{checkedItems.indexOf(item)>-1?'✓':''}}</view><text class="check-label">{{item}}</text></view>
+      <view wx:for="{{checkItems}}" wx:key="*this" class="check-item" data-item="{{item}}" bindtap="toggleCheck"><view class="check-box {{checkedItems.indexOf(item)>-1?'is-checked':''}}"><view wx:if="{{checkedItems.indexOf(item)>-1}}" class="check-mark"></view></view><text class="check-label">{{item}}</text></view>
       <button class="minor" bindtap="clearChecks">清空勾选</button>
     </block>
     <block wx:elif="{{active==='records'}}">
