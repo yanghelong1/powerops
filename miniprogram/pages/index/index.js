@@ -45,6 +45,26 @@ Page({
  },
  removeRecordPhoto(e){const index=Number(e.currentTarget.dataset.index),photos=(this.data.record.photos||[]).slice(),path=photos.splice(index,1)[0];if(path)wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});this.setData({'record.photos':photos});},
  htmlEscape(value){return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\\n/g,'<br/>');},
+ async exportSingleReport(e){
+  const id=String(e.currentTarget.dataset.id),item=this.data.records.find(r=>String(r.id)===id);
+  if(!item){wx.showToast({title:'未找到这条现场记录',icon:'none'});return;}
+  wx.showLoading({title:'正在生成巡检报告'});
+  try{
+   let photos='';
+   for(let i=0;i<(item.photos||[]).length;i++){
+    const path=item.photos[i];
+    const base64=await new Promise((resolve,reject)=>wx.getFileSystemManager().readFile({filePath:path,encoding:'base64',success:r=>resolve(r.data),fail:reject}));
+    photos+='<div class="photo"><p>现场照片 '+(i+1)+'</p><img src="data:image/jpeg;base64,'+base64+'"/></div>';
+   }
+   const esc=v=>this.htmlEscape(v||'未填写');
+   const date=esc(item.time),site=esc(item.site),device=esc(item.device);
+   const html='<html><head><meta charset="utf-8"><style>body{font-family:Arial,"Microsoft YaHei";font-size:12pt;line-height:1.7;color:#222}h1{text-align:center;font-size:22pt;margin:24px 0}h2{font-size:14pt;border-bottom:1px solid #888;padding-bottom:6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:9px;text-align:left;vertical-align:top}.label{width:22%;background:#f1f4f7}img{max-width:620px;max-height:760px;height:auto}.photo{page-break-inside:avoid;margin:16px 0}.sign{margin-top:42px}</style></head><body><h1>通信动力设备现场巡检记录</h1><p style="text-align:center">巡检日期：'+date+'</p><h2>一、基本信息</h2><table><tr><td class="label">站点 / 机房名称</td><td>'+site+'</td><td class="label">设备名称 / 编号</td><td>'+device+'</td></tr><tr><td class="label">巡检日期</td><td colspan="3">'+date+'</td></tr></table><h2>二、现场检查情况</h2><p>'+esc(item.desc)+'</p><h2>三、处理措施及整改情况</h2><p>'+esc(item.action)+'</p><h2>四、现场照片</h2>'+(photos||'<p>本次未附现场照片。</p>')+'<h2>五、巡检结论及备注</h2><p>请根据现场检查结果补充结论；本报告内容依据现场录入记录自动生成。</p><div class="sign">巡检人员：________________　复核人员：________________<br/><br/>填报日期：________________</div><p style="text-align:center;margin-top:36px;font-size:10pt;color:#777">开发者：盘锦移动无线动力中心</p></body></html>';
+   const filePath=wx.env.USER_DATA_PATH+'/巡检报告_'+Date.now()+'.doc';
+   await new Promise((resolve,reject)=>wx.getFileSystemManager().writeFile({filePath,data:html,encoding:'utf8',success:resolve,fail:reject}));
+   wx.hideLoading();
+   wx.openDocument({filePath,fileType:'doc',showMenu:true,fail:()=>wx.showToast({title:'报告已生成，请在文件中打开',icon:'none'})});
+  }catch(err){wx.hideLoading();wx.showToast({title:'报告生成失败，请检查照片',icon:'none'});}
+ },
  async exportDocument(e){
   const kind=e.currentTarget.dataset.kind,items=kind==='history'?this.data.history:this.data.records;
   if(!items.length){wx.showToast({title:'暂无可导出的记录',icon:'none'});return;}
