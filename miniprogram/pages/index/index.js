@@ -21,7 +21,7 @@ const faultText=[
 const checks=['核对设备铭牌、型号、额定电压/电流及设计参数','检查电缆型号、截面、敷设方式和保护管规格','检查端子压接、螺栓紧固、相色标识及相序','核查N线与PE线分设及接地连续性','核查断路器额定值、分断能力和保护整定','测量绝缘电阻、接地电阻并记录仪表及环境条件','检查浪涌保护器型号、后备保护及接地引线','核对基础尺寸、混凝土强度等级及预埋件','检查防火封堵、防水和防小动物措施','整理隐蔽工程照片、试验报告、竣工图和整改记录'];
 const defaults={u:'380',p:'30',pf:'0.85',eff:'95',kva:'630',tv:'400',ta:'500',length:'100',current:'60',voltage:'380',temp:'70',hours:'24',days:'30',tariff:'0.8',ambient:'30',group:'1',cores:'3',drop:'5',bLoad:'100',bGroups:'2',bAh:'500',bHealth:'90',bFactor:'85',bTarget:'8'};
 Page({
- data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'history',name:'计算历史'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'},{id:'records',name:'现场记录'},{id:'battery',name:'电池后备时间'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames,faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:''},checkedItems:[],checkItems:checks},
+ data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'battery',name:'电池后备时间'},{id:'history',name:'计算历史'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'},{id:'records',name:'现场记录'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames,faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:'',photos:[]},checkedItems:[],checkItems:checks},
  onLoad(){this.setTabTitle('power')},
  setTabTitle(id){const map={power:['三相功率 / 电流计算','根据功率、电压、功率因数和效率估算电流。'],transformer:['变压器额定电流与负载率','估算变压器低压侧额定电流及负载率。'],cable:['三相线路电压降估算','按导体电阻分量进行初步估算。'],resistance:['电缆电阻与线损','计算导体电阻、线路损耗功率及估算电费。'],ampacity:['铜 / 铝电缆载流量估算','参考值按PVC 70℃、30℃环境，须结合实际敷设条件复核。'],recommend:['电缆截面自动推荐','同时按估算载流量和电压降筛选最小截面。'],history:['电缆计算历史','成功计算自动保存在本机。'],fault:['常见故障排查','仅提供排查方向，操作须遵守安全规程。'],check:['配电 / 光伏工程验收清单','勾选已完成的现场核查项目。'],records:['现场运维记录','记录巡检、故障处理、设备测量和整改情况。'],battery:['通信机房蓄电池后备时间计算','按-48V直流负载、并联电池组容量及修正系数估算后备时间。']};this.setData({currentTitle:map[id][0],currentDesc:map[id][1],result:''})},
  switchTab(e){const id=e.currentTarget.dataset.id;this.setData({active:id});this.setTabTitle(id)},
@@ -31,8 +31,41 @@ Page({
  toggleCheck(e){const item=e.currentTarget.dataset.item;let a=this.data.checkedItems.slice();a=a.includes(item)?a.filter(x=>x!==item):a.concat(item);this.setData({checkedItems:a,result:'已完成 '+a.length+' / '+checks.length+' 项，未完成 '+(checks.length-a.length)+' 项。'})},
  clearChecks(){this.setData({checkedItems:[],result:'已清空勾选。'})},
  saveHistory(title,result){let a=[{id:Date.now(),title,time:new Date().toLocaleString(),result},...this.data.history].slice(0,100);wx.setStorageSync('po_history',a);this.setData({history:a})},
- saveRecord(){const r=this.data.record;if(!r.site&&!r.device&&!r.desc&&!r.action){wx.showToast({title:'请至少填写一项内容',icon:'none'});return}let a=[{id:Date.now(),time:new Date().toLocaleString(),...r},...this.data.records];wx.setStorageSync('po_records',a);this.setData({records:a,record:{site:'',device:'',desc:'',action:''}});wx.showToast({title:'保存成功'})},
- deleteRecord(e){const id=String(e.currentTarget.dataset.id);wx.showModal({title:'删除现场记录',content:'确定删除这条现场记录吗？删除后无法恢复。',success:res=>{if(res.confirm){const a=this.data.records.filter(item=>String(item.id)!==id);wx.setStorageSync('po_records',a);this.setData({records:a});wx.showToast({title:'已删除'})}}})},
+ saveRecord(){const r=this.data.record;if(!r.site&&!r.device&&!r.desc&&!r.action){wx.showToast({title:'请至少填写一项内容',icon:'none'});return}let a=[{id:Date.now(),time:new Date().toLocaleString(),...r},...this.data.records];wx.setStorageSync('po_records',a);this.setData({records:a,record:{site:'',device:'',desc:'',action:'',photos:[]}});wx.showToast({title:'保存成功'})},
+ deleteRecord(e){const id=String(e.currentTarget.dataset.id);wx.showModal({title:'删除现场记录',content:'确定删除这条现场记录吗？删除后无法恢复。',success:res=>{if(res.confirm){const old=this.data.records.find(item=>String(item.id)===id);(old&&old.photos||[]).forEach(path=>wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}}));const a=this.data.records.filter(item=>String(item.id)!==id);wx.setStorageSync('po_records',a);this.setData({records:a});wx.showToast({title:'已删除'})}}})},
+ chooseRecordPhotos(){
+  wx.chooseMedia({count:9,mediaType:['image'],sourceType:['camera','album'],sizeType:['compressed'],success:res=>{
+   const fs=wx.getFileSystemManager(), chosen=res.tempFiles||[];
+   Promise.all(chosen.map(file=>new Promise((resolve,reject)=>wx.saveFile({tempFilePath:file.tempFilePath,success:r=>resolve(r.savedFilePath),fail:reject})))).then(paths=>{
+    const all=(this.data.record.photos||[]).concat(paths).slice(0,9);
+    if(paths.length+((this.data.record.photos||[]).length)>9){paths.slice(9-(this.data.record.photos||[]).length).forEach(path=>fs.unlink({filePath:path,fail:()=>{}}));}
+    this.setData({'record.photos':all});wx.showToast({title:'照片已添加'});
+   }).catch(()=>wx.showToast({title:'照片保存失败',icon:'none'}));
+  }});
+ },
+ removeRecordPhoto(e){const index=Number(e.currentTarget.dataset.index),photos=(this.data.record.photos||[]).slice(),path=photos.splice(index,1)[0];if(path)wx.getFileSystemManager().unlink({filePath:path,fail:()=>{}});this.setData({'record.photos':photos});},
+ htmlEscape(value){return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\\n/g,'<br/>');},
+ async exportDocument(e){
+  const kind=e.currentTarget.dataset.kind,items=kind==='history'?this.data.history:this.data.records;
+  if(!items.length){wx.showToast({title:'暂无可导出的记录',icon:'none'});return;}
+  wx.showLoading({title:'正在生成文档'});
+  try{
+   let rows='';
+   for(let i=0;i<items.length;i++){
+    const item=items[i];let photos='';
+    if(kind==='records'&&(item.photos||[]).length){
+     for(const path of item.photos){const base64=await new Promise((resolve,reject)=>wx.getFileSystemManager().readFile({filePath:path,encoding:'base64',success:r=>resolve(r.data),fail:reject}));photos+='<p><img style="max-width:620px;height:auto" src="data:image/jpeg;base64,'+base64+'"/></p>';}
+    }
+    if(kind==='history') rows+='<h2>'+(i+1)+'. '+this.htmlEscape(item.title)+'</h2><p>时间：'+this.htmlEscape(item.time)+'</p><p>'+this.htmlEscape(item.result).replace(/\n/g,'<br/>')+'</p><hr/>';
+    else rows+='<h2>'+(i+1)+'. '+this.htmlEscape(item.site||'未填写站点')+' / '+this.htmlEscape(item.device||'未填写设备')+'</h2><p>时间：'+this.htmlEscape(item.time)+'</p><p>现场情况：'+this.htmlEscape(item.desc)+'</p><p>处理措施：'+this.htmlEscape(item.action)+'</p>'+photos+'<hr/>';
+   }
+   const title=kind==='history'?'计算历史':'现场运维记录',html='<html><head><meta charset="utf-8"><style>body{font-family:Arial,"Microsoft YaHei";font-size:12pt;line-height:1.6}h1{font-size:20pt}h2{font-size:15pt}p{white-space:normal}img{max-width:620px}</style></head><body><h1>'+title+'</h1><p>导出时间：'+this.htmlEscape(new Date().toLocaleString())+'</p>'+rows+'</body></html>';
+   const fs=wx.getFileSystemManager(),fileName=(kind==='history'?'计算历史':'现场记录')+'_'+Date.now()+'.doc',filePath=wx.env.USER_DATA_PATH+'/'+fileName;
+   await new Promise((resolve,reject)=>fs.writeFile({filePath,data:html,encoding:'utf8',success:resolve,fail:reject}));
+   wx.hideLoading();
+   wx.openDocument({filePath,fileType:'doc',showMenu:true,success:()=>wx.showToast({title:'文档已生成'}),fail:()=>wx.showModal({title:'文档已生成',content:'文件保存在小程序本地目录。请使用微信文件分享或在支持的文档应用中打开。',showCancel:false})});
+  }catch(err){wx.hideLoading();wx.showToast({title:'导出失败，请检查照片文件',icon:'none'});}
+ },
  clearHistory(){wx.showModal({title:'确认清空',content:'确定清空全部计算历史吗？',success:r=>{if(r.confirm){wx.removeStorageSync('po_history');this.setData({history:[]})}}})},
  calculate(){const f=this.data.form,n=k=>Number(f[k]),rho=this.data.materialIndex===0?.0175:.0282,alpha=this.data.materialIndex===0?.00393:.00403,s=this.data.sections[this.data.sectionIndex],len=n('length'),i=n('current'),u=n('voltage'),pf=n('pf');let result='';
  if(this.data.active==='power'){const amps=n('p')*1000/(Math.sqrt(3)*n('u')*n('pf')*(n('eff')/100));result='估算线电流：'+amps.toFixed(2)+' A';}
