@@ -104,3 +104,5 @@ page {
 .photo-cell image, .photo-list image { width: 100%; height: 180rpx; border-radius: 10rpx; background: #eef2f6; }
 .photo-cell button { margin-top: 6rpx; font-size: 21rpx; line-height: 1.8; }
 .export-btn { margin-bottom: 12rpx; }
+
+.history-photo { width: 30% !important; margin: 1%; }
