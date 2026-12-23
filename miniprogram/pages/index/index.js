@@ -48,7 +48,7 @@ const checks=[
 '检查UPS输入输出、旁路切换、告警、负载及电池连接和极性',
 '检查蓄电池组型号、数量、单体电压、连接扭矩及组端电压记录',
 '检查发电机启动、空载/带载试验、输出电压频率及ATS切换记录',
-'检查光伏组件、支架、直流电缆、连接器、极性及防水防雷措施',
+'检查直流配电设备、直流电缆、连接器、极性及防水防雷措施',
 '检查防火分隔、封堵材料、消防通道、警示标识及防小动物措施',
 '检查设备编号、回路名称、危险警示、操作规程和接地标识',
 '核对试运行记录、温升/负载测量、异常告警及遗留问题清单',
@@ -59,7 +59,7 @@ const defaults={u:'380',p:'30',pf:'0.85',eff:'95',kva:'630',tv:'400',ta:'500',le
 Page({
  data:{tabs:[{id:'power',name:'功率电流'},{id:'transformer',name:'变压器'},{id:'cable',name:'电压降'},{id:'resistance',name:'电阻线损'},{id:'ampacity',name:'载流量'},{id:'recommend',name:'截面推荐'},{id:'battery',name:'电池后备时间'},{id:'history',name:'计算历史'},{id:'records',name:'现场记录'},{id:'fault',name:'故障排查'},{id:'check',name:'工程验收'}],active:'power',currentTitle:'三相功率 / 电流计算',currentDesc:'按对称三相交流系统估算。',form:defaults,sections,sectionIndex:6,materials:['铜（Cu）','铝（Al）'],materialIndex:0,phases:['三相','单相'],phaseIndex:0,faultNames,faultIndex:0,result:'',history:wx.getStorageSync('po_history')||[],records:wx.getStorageSync('po_records')||[],record:{site:'',device:'',desc:'',action:'',photos:[]},checkedItems:[],checkItems:checks},
  onLoad(){this.setTabTitle('power')},
- setTabTitle(id){const map={power:['三相功率 / 电流计算','根据功率、电压、功率因数和效率估算电流。'],transformer:['变压器额定电流与负载率','估算变压器低压侧额定电流及负载率。'],cable:['三相线路电压降估算','按导体电阻分量进行初步估算。'],resistance:['电缆电阻与线损','计算导体电阻、线路损耗功率及估算电费。'],ampacity:['铜 / 铝电缆载流量估算','参考值按PVC 70℃、30℃环境，须结合实际敷设条件复核。'],recommend:['电缆截面自动推荐','同时按估算载流量和电压降筛选最小截面。'],history:['电缆计算历史','成功计算自动保存在本机。'],fault:['常见故障排查','仅提供排查方向，操作须遵守安全规程。'],check:['配电 / 光伏工程验收清单','勾选已完成的现场核查项目。'],records:['现场运维记录','记录巡检、故障处理、设备测量和整改情况。'],battery:['通信机房蓄电池后备时间计算','按-48V直流负载、并联电池组容量及修正系数估算后备时间。']};this.setData({currentTitle:map[id][0],currentDesc:map[id][1],result:''})},
+ setTabTitle(id){const map={power:['三相功率 / 电流计算','根据功率、电压、功率因数和效率估算电流。'],transformer:['变压器额定电流与负载率','估算变压器低压侧额定电流及负载率。'],cable:['三相线路电压降估算','按导体电阻分量进行初步估算。'],resistance:['电缆电阻与线损','计算导体电阻、线路损耗功率及估算电费。'],ampacity:['铜 / 铝电缆载流量估算','参考值按PVC 70℃、30℃环境，须结合实际敷设条件复核。'],recommend:['电缆截面自动推荐','同时按估算载流量和电压降筛选最小截面。'],history:['电缆计算历史','成功计算自动保存在本机。'],fault:['常见故障排查','仅提供排查方向，操作须遵守安全规程。'],check:['配电 / 设备工程验收清单','勾选已完成的现场核查项目。'],records:['现场运维记录','记录巡检、故障处理、设备测量和整改情况。'],battery:['通信机房蓄电池后备时间计算','按-48V直流负载、并联电池组容量及修正系数估算后备时间。']};this.setData({currentTitle:map[id][0],currentDesc:map[id][1],result:''})},
  switchTab(e){const id=e.currentTarget.dataset.id;this.setData({active:id});this.setTabTitle(id)},
  inputChange(e){this.setData({['form.'+e.currentTarget.dataset.key]:e.detail.value})},
  pickSection(e){this.setData({sectionIndex:Number(e.detail.value)})},pickMaterial(e){this.setData({materialIndex:Number(e.detail.value)})},pickPhase(e){this.setData({phaseIndex:Number(e.detail.value)})},pickFault(e){this.setData({faultIndex:Number(e.detail.value)})},
