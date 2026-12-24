@@ -63,17 +63,19 @@ Page({
  removePhoto(e){const i=Number(e.currentTarget.dataset.index),p=(this.data.record.photos||[]).slice();p.splice(i,1);this.setData({'record.photos':p})},
  saveRecord(){const r=this.data.record;if(!r.site&&!r.device&&!r.desc&&!r.action&&!(r.photos||[]).length){wx.showToast({title:'请至少填写一项内容',icon:'none'});return}let a=[{id:Date.now(),time:new Date().toLocaleString(),...r},...this.data.records];wx.setStorageSync('po_records',a);this.setData({records:a,record:{site:'',device:'',desc:'',action:'',photos:[]}});wx.showToast({title:'保存成功'})},
  deleteRecord(e){const id=Number(e.currentTarget.dataset.id);wx.showModal({title:'删除记录',content:'确定删除这条现场记录吗？',success:r=>{if(r.confirm){const a=this.data.records.filter(x=>x.id!==id);wx.setStorageSync('po_records',a);this.setData({records:a})}}})},
- exportWord(e){const type=e.currentTarget.dataset.type;const rows=type==='history'?this.data.history:this.data.records;if(!rows.length){wx.showToast({title:'暂无可导出内容',icon:'none'});return}
+ exportWord(e){const type=e.currentTarget.dataset.type,rows=type==='history'?this.data.history:this.data.records;if(!rows.length){wx.showToast({title:'暂无可导出内容',icon:'none'});return}
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- let body='';
+ const fs=wx.getFileSystemManager(),title=type==='history'?'计算历史记录':'现场运维记录';
+ const makePhotoHtml=paths=>Promise.all((paths||[]).map(p=>new Promise(resolve=>fs.readFile({filePath:p,encoding:'base64',success:r=>{const ext=(p.split('.').pop()||'jpg').toLowerCase(),mime=ext==='png'?'image/png':ext==='gif'?'image/gif':'image/jpeg';resolve('<p><img style="max-width:500px;height:auto" src="data:'+mime+';base64,'+r.data+'"/></p>')},fail:()=>resolve('<p>照片读取失败：'+esc(p.split('/').pop())+'</p>')})))).then(a=>a.join(''));
+ const build=async()=>{let body='';
  if(type==='history'){body=rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.time)+'</td><td>'+esc(x.result).replace(/\\n/g,'<br/>')+'</td></tr>').join('');}
- else {body=rows.map((x,i)=>'<tr><td colspan="2"><b>记录 '+(i+1)+'</b></td></tr><tr><td>站点/机房</td><td>'+esc(x.site)+'</td></tr><tr><td>设备</td><td>'+esc(x.device)+'</td></tr><tr><td>时间</td><td>'+esc(x.time)+'</td></tr><tr><td>现场情况</td><td>'+esc(x.desc)+'</td></tr><tr><td>处理措施</td><td>'+esc(x.action)+'</td></tr>'+((x.photos||[]).length?'<tr><td>现场照片</td><td>'+x.photos.map(p=>'<p>照片文件：'+esc(p.split('/').pop())+'</p>').join('')+'</td></tr>':'')).join('');}
- const title=type==='history'?'计算历史记录':'现场运维记录';
- const html='<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:SimSun,serif;font-size:12pt}h1{text-align:center;font-size:18pt}table{width:100%;border-collapse:collapse}td,th{border:1px solid #333;padding:7px;vertical-align:top}th{background:#eee}</style></head><body><h1>'+title+'</h1><p>导出时间：'+esc(new Date().toLocaleString())+'</p><table>'+(type==='history'?'<tr><th>序号</th><th>项目</th><th>时间</th><th>计算结果</th></tr>':'')+body+'</table></body></html>';
- const fs=wx.getFileSystemManager(),path=wx.env.USER_DATA_PATH+'/'+(type==='history'?'计算历史':'现场记录')+'_'+Date.now()+'.doc';
- fs.writeFile({filePath:path,data:html,encoding:'utf8',success:()=>wx.openDocument({filePath:path,fileType:'doc',showMenu:true,fail:()=>wx.showToast({title:'文档已生成，请在文件中打开',icon:'none'})}),fail:()=>wx.showToast({title:'导出失败',icon:'none'})});
+ else {const parts=await Promise.all(rows.map(async(x,i)=>'<tr><td colspan="2"><b>现场记录 '+(i+1)+'</b></td></tr><tr><td>站点/机房</td><td>'+esc(x.site)+'</td></tr><tr><td>设备</td><td>'+esc(x.device)+'</td></tr><tr><td>时间</td><td>'+esc(x.time)+'</td></tr><tr><td>现场情况</td><td>'+esc(x.desc)+'</td></tr><tr><td>处理措施</td><td>'+esc(x.action)+'</td></tr>'+((x.photos||[]).length?'<tr><td>现场照片</td><td>'+await makePhotoHtml(x.photos)+'</td></tr>':'')).join('');}
+ const html='<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:SimSun,serif;font-size:12pt}h1{text-align:center;font-size:18pt}table{width:100%;border-collapse:collapse}td,th{border:1px solid #333;padding:7px;vertical-align:top}th{background:#eee}img{max-width:500px}</style></head><body><h1>'+title+'</h1><p>导出时间：'+esc(new Date().toLocaleString())+'</p><table>'+(type==='history'?'<tr><th>序号</th><th>项目</th><th>时间</th><th>计算结果</th></tr>':'')+body+'</table></body></html>';
+ const path=wx.env.USER_DATA_PATH+'/'+(type==='history'?'计算历史':'现场记录')+'_'+Date.now()+'.doc';
+ fs.writeFile({filePath:path,data:html,encoding:'utf8',success:()=>wx.openDocument({filePath:path,fileType:'doc',showMenu:true,fail:()=>wx.showToast({title:'文档已生成，但打开失败',icon:'none'})}),fail:()=>wx.showToast({title:'导出失败',icon:'none'})});
+ };
+ build().catch(()=>wx.showToast({title:'导出失败，请重试',icon:'none'}));
  },
- clearHistory(){wx.showModal({title:'确认清空',content:'确定清空全部计算历史吗？',success:r=>{if(r.confirm){wx.removeStorageSync('po_history');this.setData({history:[]})}}})},
  calculate(){const f=this.data.form,n=k=>Number(f[k]),rho=this.data.materialIndex===0?.0175:.0282,alpha=this.data.materialIndex===0?.00393:.00403,s=this.data.sections[this.data.sectionIndex],len=n('length'),i=n('current'),u=n('voltage'),pf=n('pf');let result='';
  if(this.data.active==='power'){const amps=n('p')*1000/(Math.sqrt(3)*n('u')*n('pf')*(n('eff')/100));result='估算线电流：'+amps.toFixed(2)+' A';}
  if(this.data.active==='transformer'){const rated=n('kva')*1000/(Math.sqrt(3)*n('tv'));result='额定低压电流：'+rated.toFixed(2)+' A；当前负载率：'+(n('ta')/rated*100).toFixed(1)+'%';}
