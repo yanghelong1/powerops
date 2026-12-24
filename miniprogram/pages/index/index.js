@@ -58,27 +58,61 @@ Page({
  saveRecord(){const r=this.data.record;if(!r.site&&!r.device&&!r.desc&&!r.action&&!(r.photos||[]).length){wx.showToast({title:'请至少填写一项内容',icon:'none'});return}let a=[{id:Date.now(),time:new Date().toLocaleString(),...r},...this.data.records];wx.setStorageSync('po_records',a);this.setData({records:a,record:{site:'',device:'',desc:'',action:'',photos:[]}});wx.showToast({title:'保存成功'})},
  deleteRecord(e){const id=Number(e.currentTarget.dataset.id);wx.showModal({title:'删除记录',content:'确定删除这条现场记录吗？',success:r=>{if(r.confirm){const a=this.data.records.filter(x=>x.id!==id);wx.setStorageSync('po_records',a);this.setData({records:a})}}})},
  exportWord(e){
-  var type=e.currentTarget.dataset.type,rows=type==='history'?this.data.history:this.data.records;
+  var type=e.currentTarget.dataset.type;
+  var rows=type==='history'?this.data.history:this.data.records;
   if(!rows.length){wx.showToast({title:'暂无可导出内容',icon:'none'});return;}
   var fs=wx.getFileSystemManager(),title=type==='history'?'计算历史记录':'现场运维记录';
-  var rt=function(v){var s=String(v==null?'':v),o='';for(var i=0;i<s.length;i++){var ch=s.charAt(i),n=s.charCodeAt(i);if(ch==='\\')o+='\\\\';else if(ch==='{')o+='\\{';else if(ch==='}')o+='\\}';else if(ch==='\n')o+='\\par ';else if(n>=32&&n<=126)o+=ch;else o+='\\u'+(n>32767?n-65536:n)+'?';}return o;};
-  var imageHex=function(b){var a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',o='',buf=0,bits=0;for(var i=0;i<b.length;i++){var v=a.indexOf(b.charAt(i));if(v<0)continue;buf=(buf<<6)|v;bits+=6;if(bits>=8){bits-=8;o+=('0'+((buf>>bits)&255).toString(16)).slice(-2);}}return o;};
-  var photo=function(p){return new Promise(function(resolve){fs.readFile({filePath:p,encoding:'base64',success:function(r){var ext=(p.split('.').pop()||'jpg').toLowerCase();resolve('{\\pict'+(ext==='png'?'\\pngblip':'\\jpegblip')+'\\picwgoal5000\\pichgoal3500 '+imageHex(r.data)+'}');},fail:function(){resolve('(照片读取失败)');}});});};
-  function write(body){
-   var data='{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fnil\\fcharset134 SimSun;}}\\viewkind4\\f0\\fs24\\b\\fs32 '+rt(title)+'\\b0\\fs24\\par '+rt('导出时间：'+new Date().toLocaleString())+'\\par\\par '+body+'}';
-   var path=wx.env.USER_DATA_PATH+'/'+(type==='history'?'计算历史':'现场记录')+'_'+Date.now()+'.doc';
-   fs.writeFile({filePath:path,data:data,encoding:'utf8',success:function(){wx.openDocument({filePath:path,fileType:'doc',showMenu:true,fail:function(){wx.showToast({title:'文档已生成，打开失败，请检查微信版本',icon:'none'});}});},fail:function(){wx.showToast({title:'文件写入失败',icon:'none'});}});
-  }
-  if(type==='history'){
-   var body=rows.map(function(x,i){return '\\b '+rt('计算记录 '+(i+1))+'\\b0\\par '+rt('项目：'+x.title)+'\\par '+rt('时间：'+x.time)+'\\par '+rt('结果：'+x.result)+'\\par\\par ';}).join('');
-   write(body);
-  }else{
-   var tasks=rows.map(function(x,i){
-    var b='\\b '+rt('现场记录 '+(i+1))+'\\b0\\par '+rt('站点/机房：'+x.site)+'\\par '+rt('设备：'+x.device)+'\\par '+rt('时间：'+x.time)+'\\par '+rt('现场情况：'+x.desc)+'\\par '+rt('处理措施：'+x.action)+'\\par ';
-    return (x.photos||[]).length?Promise.all(x.photos.map(photo)).then(function(img){return b+img.join('\\par ')+'\\par\\par ';}):Promise.resolve(b+'\\par ');
+  function utf8(str){var encoded=unescape(encodeURIComponent(str));var a=new Uint8Array(encoded.length);for(var i=0;i<encoded.length;i++)a[i]=encoded.charCodeAt(i);return a;}
+  function join(arrays){var size=0;arrays.forEach(function(a){size+=a.length;});var out=new Uint8Array(size),p=0;arrays.forEach(function(a){out.set(a,p);p+=a.length;});return out;}
+  function u16(n){return new Uint8Array([n&255,(n>>>8)&255]);}
+  function u32(n){return new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);}
+  function crc32(a){var crc=-1;for(var i=0;i<a.length;i++){crc^=a[i];for(var j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^-1)>>>0;}
+  function zip(files){
+   var locals=[],centrals=[],offset=0;
+   files.forEach(function(file){
+    var name=utf8(file.name),data=typeof file.data==='string'?utf8(file.data):file.data,crc=crc32(data);
+    var local=join([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);
+    locals.push(local);
+    centrals.push(join([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]));
+    offset+=local.length;
    });
-   Promise.all(tasks).then(function(a){write(a.join(''));}).catch(function(){wx.showToast({title:'导出失败，请重试',icon:'none'});});
+   var central=join(centrals),end=join([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(central.length),u32(offset),u16(0)]);
+   return join(locals.concat([central,end])).buffer;
   }
+  function xml(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+  function para(label,value){return '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">'+xml(label)+'</w:t></w:r><w:r><w:t xml:space="preserve">'+xml(value)+'</w:t></w:r></w:p>';}
+  function heading(value){return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>'+xml(value)+'</w:t></w:r></w:p>';}
+  function decode64(b64){var chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',out=[],buf=0,bits=0;for(var i=0;i<b64.length;i++){var v=chars.indexOf(b64.charAt(i));if(v<0)continue;buf=(buf<<6)|v;bits+=6;if(bits>=8){bits-=8;out.push((buf>>bits)&255);}}return new Uint8Array(out);}
+  var files=[],rels=[],media=[],body=[heading(title),para('导出时间：',new Date().toLocaleString())],imageNo=0;
+  function addPhoto(path){
+   return new Promise(function(resolve){
+    fs.readFile({filePath:path,encoding:'base64',success:function(res){
+     imageNo++;var ext=(path.split('.').pop()||'jpg').toLowerCase();if(ext!=='png'&&ext!=='gif')ext='jpeg';
+     var rid='rId'+imageNo,name='image'+imageNo+'.'+(ext==='jpeg'?'jpg':ext);
+     media.push({name:'word/media/'+name,data:decode64(res.data)});
+     rels.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+name+'"/>');
+     var pic='<w:p><w:r><w:drawing><wp:inline><wp:extent cx="3657600" cy="2743200"/><wp:docPr id="'+imageNo+'" name="现场照片'+imageNo+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+imageNo+'" name="'+name+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="3657600" cy="2743200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+     resolve(pic);
+    },fail:function(){resolve(para('照片：','读取失败'));}});
+   });
+  }
+  var tasks=[];
+  if(type==='history'){
+   rows.forEach(function(x,i){body.push(heading('计算记录 '+(i+1)),para('项目：',x.title),para('时间：',x.time),para('计算结果：',x.result));});
+   tasks.push(Promise.resolve());
+  }else{
+   rows.forEach(function(x,i){
+    body.push(heading('现场记录 '+(i+1)),para('站点/机房：',x.site),para('设备：',x.device),para('时间：',x.time),para('现场情况：',x.desc),para('处理措施：',x.action));
+    (x.photos||[]).forEach(function(p){tasks.push(addPhoto(p).then(function(pxml){body.push(pxml);}));});
+   });
+  }
+  Promise.all(tasks).then(function(){
+   var documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>'+body.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
+   var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+   files=[{name:'[Content_Types].xml',data:contentTypes},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},{name:'word/document.xml',data:documentXml},{name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>'}].concat(media);
+   var path=wx.env.USER_DATA_PATH+'/'+(type==='history'?'计算历史':'现场记录')+'_'+Date.now()+'.docx';
+   fs.writeFile({filePath:path,data:zip(files),success:function(){wx.openDocument({filePath:path,fileType:'docx',showMenu:true,fail:function(){wx.showToast({title:'DOCX已生成，当前微信无法预览，请从文件列表打开',icon:'none'});}});},fail:function(){wx.showToast({title:'DOCX文件生成失败',icon:'none'});}});
+  }).catch(function(){wx.showToast({title:'导出失败，请重试',icon:'none'});});
  },
  calculate(){const f=this.data.form,n=k=>Number(f[k]),rho=this.data.materialIndex===0?.0175:.0282,alpha=this.data.materialIndex===0?.00393:.00403,s=this.data.sections[this.data.sectionIndex],len=n('length'),i=n('current'),u=n('voltage'),pf=n('pf');let result='';
  if(this.data.active==='power'){const amps=n('p')*1000/(Math.sqrt(3)*n('u')*n('pf')*(n('eff')/100));result='估算线电流：'+amps.toFixed(2)+' A';}
