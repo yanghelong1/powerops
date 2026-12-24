@@ -33,10 +33,14 @@
     </block>
     <block wx:elif="{{active==='records'}}">
       <view class="field"><text>站点 / 机房名称</text><input data-key="site" value="{{record.site}}" bindinput="recordInput"/></view><view class="field"><text>设备名称 / 编号</text><input data-key="device" value="{{record.device}}" bindinput="recordInput"/></view><view class="field"><text>现场情况 / 检查内容</text><textarea data-key="desc" value="{{record.desc}}" bindinput="recordInput"/></view><view class="field"><text>处理措施 / 整改内容</text><textarea data-key="action" value="{{record.action}}" bindinput="recordInput"/></view>
-      <button class="minor" bindtap="saveRecord">保存现场记录</button><view wx:for="{{records}}" wx:key="id" class="history-item"><text>{{item.site}} · {{item.device}}</text><text>{{item.time}}</text><text>{{item.desc}}</text></view>
+      <button class="minor" bindtap="choosePhoto">拍照 / 从相册添加照片</button>
+      <view class="photo-list"><image wx:for="{{record.photos}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="previewPhoto" class="record-photo"/><text wx:if="{{record.photos.length}}" class="photo-tip">点击照片可预览，最多9张</text></view>
+      <button class="minor" bindtap="saveRecord">保存现场记录</button>
+      <button class="minor" data-type="records" bindtap="exportWord">导出现场记录（Word）</button>
+      <view wx:for="{{records}}" wx:key="id" class="history-item"><text>{{item.site}} · {{item.device}}</text><text>{{item.time}}</text><text>{{item.desc}}</text><text>{{item.action}}</text><view class="photo-list"><image wx:for="{{item.photos}}" wx:for-item="photo" wx:key="*this" src="{{photo}}" mode="aspectFill" class="record-photo"/></view><text class="delete-link" data-id="{{item.id}}" bindtap="deleteRecord">删除此记录</text></view>
     </block>
     <block wx:elif="{{active==='history'}}">
-      <view wx:for="{{history}}" wx:key="id" class="history-item"><text class="history-title">{{item.title}}</text><text>{{item.time}}</text><text>{{item.result}}</text></view><view wx:if="{{!history.length}}" class="empty">暂无计算历史记录</view><button class="minor" bindtap="clearHistory">清空历史</button>
+      <view wx:for="{{history}}" wx:key="id" class="history-item"><text class="history-title">{{item.title}}</text><text>{{item.time}}</text><text>{{item.result}}</text></view><view wx:if="{{!history.length}}" class="empty">暂无计算历史记录</view><button class="minor" data-type="history" bindtap="exportWord">导出计算历史（Word）</button><button class="minor" bindtap="clearHistory">清空历史</button>
     </block>
     <block wx:else>
       <view class="notice">请先选择工具功能。</view>
