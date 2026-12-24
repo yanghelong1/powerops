@@ -44,6 +44,6 @@
     <button wx:if="{{active!=='check'&&active!=='records'&&active!=='history'}}" class="primary" bindtap="calculate">开始计算</button>
     <view wx:if="{{result}}" class="result"><view class="result-title">计算结果</view><text selectable>{{result}}</text></view>
   </view>
-  <view class="foot">开发者：基础网维工具箱</view>
+  <view class="foot">开发者：盘锦移动基础网维中心</view>
   <view class="disclaimer">计算结果仅供现场初步估算，不能替代设计计算、厂家数据和现行标准校核。电气作业须由具备相应资质人员按安全规程实施。</view>
 </view>
