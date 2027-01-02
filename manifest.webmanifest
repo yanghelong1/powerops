@@ -1,6 +1,6 @@
 {
-  "name": "电力运维助手 PowerOps",
-  "short_name": "电力运维",
+  "name": "电工运维助手 PowerOps",
+  "short_name": "电工运维",
   "description": "现场计算、故障排查、工程验收与运维记录工具",
   "lang": "zh-CN",
   "start_url": "./",

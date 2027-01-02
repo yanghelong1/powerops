@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10243a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="电力运维助手"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#10243a"><title>电力运维助手 PowerOps</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10243a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="电工运维助手"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#10243a"><title>电工运维助手 PowerOps</title>
 <style>
 :root{--bg:#f3f6fa;--panel:#fff;--ink:#172536;--muted:#68798b;--line:#e3eaf1;--blue:#1769aa;--navy:#10243a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
@@ -28,25 +28,25 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 @media(max-width:650px){header{padding:18px}.grid{grid-template-columns:1fr}.panel{padding:16px}.param-table th{width:86px}}
 </style></head>
 <body>
-<header><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h1>⚡ 电力运维助手 <span style="font-size:13px;color:#c8d9e7">PowerOps</span></h1><div class="sub">现场计算 · 故障排查 · 工程验收 · 随身工具箱</div></div><button id="installApp" class="btn" style="background:#fff;color:#174b70;white-space:nowrap;padding:9px 12px">安装到手机</button></div></header>
+<header><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h1>⚡ 电工运维助手 <span style="font-size:13px;color:#c8d9e7">PowerOps · 1.0.0</span></h1><div class="sub">现场计算 · 故障排查 · 工程验收 · 运维记录</div></div><button id="installApp" class="btn" style="background:#fff;color:#174b70;white-space:nowrap;padding:9px 12px">安装到手机</button></div></header>
 <main>
-<nav class="tabs"><button class="tab active" data-tab="power">电气计算</button><button class="tab" data-tab="transformer">变压器</button><button class="tab" data-tab="cable">电缆压降</button><button class="tab" data-tab="resistance">电缆电阻</button><button class="tab" data-tab="ampacity">载流量</button><button class="tab" data-tab="recommend">截面推荐</button><button class="tab" data-tab="calcHistory">计算历史</button><button class="tab" data-tab="fault">故障排查</button><button class="tab" data-tab="check">工程验收</button><button class="tab" data-tab="records">现场记录</button><button class="tab" data-tab="devices">设备台账</button></nav>
-<section id="power" class="view"><div class="panel"><h2>三相功率 / 电流计算</h2><p class="desc">按对称三相交流系统估算，效率按设备铭牌或实测值输入。</p><div class="grid">
+<nav class="tabs"><button class="tab active" data-tab="power">功率电流</button><button class="tab" data-tab="transformer">变压器</button><button class="tab" data-tab="cable">电压降</button><button class="tab" data-tab="resistance">电阻线损</button><button class="tab" data-tab="ampacity">载流量</button><button class="tab" data-tab="recommend">截面推荐</button><button class="tab" data-tab="battery">电池后备时间</button><button class="tab" data-tab="calcHistory">计算历史</button><button class="tab" data-tab="records">现场记录</button><button class="tab" data-tab="fault">故障排查</button><button class="tab" data-tab="check">工程验收</button><button class="tab" data-tab="devices">设备台账</button></nav>
+<section id="power" class="view"><div class="panel"><h2>三相功率 / 电流计算</h2><p class="desc">根据功率、电压、功率因数和效率估算电流。</p><div class="grid">
 <div class="field"><label>线电压 U（V）</label><input id="pU" type="number" value="380"></div><div class="field"><label>有功功率 P（kW）</label><input id="pP" type="number" value="30"></div><div class="field"><label>功率因数 cosφ</label><input id="pPF" type="number" value=".85" step=".01"></div><div class="field"><label>效率 η（%）</label><input id="pEff" type="number" value="95"></div></div><div class="actions"><button class="btn" onclick="power()">计算电流</button></div><div id="pOut" class="result"></div></div></section>
-<section id="transformer" class="view hidden"><div class="panel"><h2>变压器额定电流与负载率</h2><p class="desc">适用于三相变压器容量及低压侧电流快速估算。</p><div class="grid"><div class="field"><label>容量（kVA）</label><input id="tKva" type="number" value="630"></div><div class="field"><label>低压线电压（V）</label><input id="tV" type="number" value="400"></div><div class="field"><label>实测线电流（A）</label><input id="tA" type="number" value="500"></div></div><div class="actions"><button class="btn" onclick="trans()">计算</button></div><div id="tOut" class="result"></div><div class="note">实际允许负载还需结合铭牌、环境温度、冷却方式、谐波及运行规程判断。</div></div></section>
-<section id="cable" class="view hidden"><div class="panel"><h2>三相线路电压降估算</h2><p class="desc">简化阻抗模型，仅用于初步核算。</p><div class="grid"><div class="field"><label>线路单程长度（m）</label><input id="cL" type="number" value="100"></div><div class="field"><label>负载电流（A）</label><input id="cI" type="number" value="60"></div><div class="field"><label>导体材质</label><select id="cMat"><option value=".018">铜</option><option value=".0282">铝</option></select></div><div class="field"><label>截面（mm²）</label><select id="cS"><option>10</option><option>16</option><option selected>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option></select></div><div class="field"><label>线电压（V）</label><input id="cU" type="number" value="380"></div><div class="field"><label>功率因数 cosφ</label><input id="cPF" type="number" value=".85" step=".01"></div></div><div class="actions"><button class="btn" onclick="cable()">估算压降</button></div><div id="cOut" class="result"></div><div class="note">未完整计入电抗、温度修正、敷设方式、并联根数及短路热稳定。工程应用须按现行标准复核。</div></div></section>
+<section id="transformer" class="view hidden"><div class="panel"><h2>变压器额定电流与负载率</h2><p class="desc">估算变压器低压侧额定电流及负载率。</p><div class="grid"><div class="field"><label>容量（kVA）</label><input id="tKva" type="number" value="630"></div><div class="field"><label>低压线电压（V）</label><input id="tV" type="number" value="400"></div><div class="field"><label>实测线电流（A）</label><input id="tA" type="number" value="500"></div></div><div class="actions"><button class="btn" onclick="trans()">计算</button></div><div id="tOut" class="result"></div><div class="note">实际允许负载还需结合铭牌、环境温度、冷却方式、谐波及运行规程判断。</div></div></section>
+<section id="cable" class="view hidden"><div class="panel"><h2>三相线路电压降估算</h2><p class="desc">按导体电阻分量进行初步估算。</p><div class="grid"><div class="field"><label>线路单程长度（m）</label><input id="cL" type="number" value="100"></div><div class="field"><label>负载电流（A）</label><input id="cI" type="number" value="60"></div><div class="field"><label>导体材质</label><select id="cMat"><option value=".0175">铜（Cu）</option><option value=".0282">铝（Al）</option></select></div><div class="field"><label>截面（mm²）</label><select id="cS"><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option selected>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option><option>300</option><option>400</option></select></div><div class="field"><label>线电压（V）</label><input id="cU" type="number" value="380"></div><div class="field"><label>功率因数</label><input id="cPF" type="number" value=".85" step=".01"></div></div><div class="actions"><button class="btn" onclick="cable()">估算压降</button></div><div id="cOut" class="result"></div><div class="note">未完整计入电抗、温度修正、敷设方式、并联根数及短路热稳定。工程应用须按现行标准复核。</div></div></section>
 
 <section id="resistance" class="view hidden"><div class="panel">
-<h2>电缆电阻与线损计算</h2>
-<p class="desc">先根据电缆参数计算导体电阻，再结合实际运行电流估算线路有功损耗、每天/月电量损耗及电费。</p>
+<h2>电缆电阻与线损</h2>
+<p class="desc">计算导体电阻、线路损耗功率及估算电费。</p>
 <div class="grid">
 <div class="field"><label>导体材质</label><select id="rMat" onchange="resistance()"><option value="0.0175,0.00393">铜（Cu）</option><option value="0.0282,0.00403">铝（Al）</option></select></div>
-<div class="field"><label>导体截面（mm²）</label><select id="rSection"><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option selected>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option><option>300</option><option>400</option></select></div>
+<div class="field"><label>截面（mm²）</label><select id="rSection"><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option selected>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option><option>300</option><option>400</option></select></div>
 <div class="field"><label>线路单程长度（m）</label><input id="rLength" type="number" min="0" step="any" value="100"></div>
 <div class="field"><label>并联导体根数（每相）</label><input id="rParallel" type="number" min="1" step="1" value="1"></div>
-<div class="field"><label>导体工作温度（℃）</label><input id="rTemperature" type="number" step="any" value="20"></div>
-<div class="field"><label>供电方式 / 负载情况</label><select id="rLossMode" onchange="toggleLossInputs()"><option value="single">单相两线制</option><option value="balanced">三相平衡负载</option><option value="unbalanced">三相四线制不平衡负载</option></select></div>
-<div class="field" id="rCommonCurrentField"><label id="rCommonCurrentLabel">单相运行电流（A）</label><input id="rCurrent" type="number" min="0" step="any" value="100"></div>
+<div class="field"><label>导体温度（℃）</label><input id="rTemperature" type="number" step="any" value="70"></div>
+<div class="field"><label>供电方式 / 负载情况</label><select id="rLossMode" onchange="toggleLossInputs()"><option value="single">单相两线制</option><option value="balanced" selected>三相平衡负载</option><option value="unbalanced">三相四线制不平衡负载</option></select></div>
+<div class="field" id="rCommonCurrentField"><label id="rCommonCurrentLabel">运行电流（A）</label><input id="rCurrent" type="number" min="0" step="any" value="60"></div>
 <div class="field hidden" id="rIaField"><label>A相电流（A）</label><input id="rIa" type="number" min="0" step="any" value="100"></div>
 <div class="field hidden" id="rIbField"><label>B相电流（A）</label><input id="rIb" type="number" min="0" step="any" value="100"></div>
 <div class="field hidden" id="rIcField"><label>C相电流（A）</label><input id="rIc" type="number" min="0" step="any" value="100"></div>
@@ -62,10 +62,10 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 </div></section>
 <section id="ampacity" class="view hidden"><div class="panel">
 <h2>铜 / 铝电缆载流量估算</h2>
-<p class="desc">覆盖常用导体截面 1.5～400 mm²。按 PVC 70℃绝缘、空气环境 30℃、3 根载流导体的参考基准值估算，并可按环境温度、载流芯数和成束情况修正。</p>
+<p class="desc">参考值按PVC 70℃、30℃环境，须结合实际敷设条件复核。</p>
 <div class="grid">
 <div class="field"><label>导体材质</label><select id="aMat"><option value="cu">铜（Cu）</option><option value="al">铝（Al）</option></select></div>
-<div class="field"><label>电缆截面（mm²）</label><select id="aSection"><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option><option>300</option><option>400</option></select></div>
+<div class="field"><label>电缆截面（mm²）</label><select id="aSection"><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option selected>25</option><option>35</option><option>50</option><option>70</option><option>95</option><option>120</option><option>150</option><option>185</option><option>240</option><option>300</option><option>400</option></select></div>
 <div class="field"><label>敷设基准</label><select id="aInstall"><option value="1">穿管 / 封闭线槽（基准参考）</option><option value="1.18">空气中敷设 / 通风桥架（估算修正）</option></select></div>
 <div class="field"><label>载流导体根数</label><select id="aCores"><option value="3">3 根载流导体（三相）</option><option value="2">2 根载流导体（单相）</option></select></div>
 <div class="field"><label>环境温度（℃）</label><select id="aAmbient"><option>25</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option></select></div>
@@ -77,10 +77,10 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 <div class="note">重要说明：这是现场初步估算工具，不是国家标准载流量表。实际载流量受电缆型号（PVC/XLPE）、芯数与导体结构、敷设方式、土壤热阻、埋深、环境温度、回路间距、谐波及端子温度等级等影响。电缆截面正式选型必须按电缆厂家数据及现行 GB/T 16895 等适用标准复核；铝导体还须匹配铝用端子并按工艺施工。</div>
 </div></section>
 <section id="recommend" class="view hidden"><div class="panel">
-<h2>电缆截面自动推荐与校核</h2>
-<p class="desc">输入负载电流、线路长度及敷设条件，分别筛选铜缆或铝缆，找出同时满足估算载流量和电压降限值的最小截面。</p>
+<h2>电缆截面自动推荐</h2>
+<p class="desc">同时按估算载流量和电压降筛选最小截面。</p>
 <div class="grid">
-<div class="field"><label>供电方式</label><select id="qPhase"><option value="3">三相三线 / 三相四线（380/400V）</option><option value="1">单相两线（220/230V）</option></select></div>
+<div class="field"><label>供电方式</label><select id="qPhase"><option value="3">三相</option><option value="1">单相</option></select></div>
 <div class="field"><label>系统电压（V）</label><input id="qVoltage" type="number" min="1" value="380"></div>
 <div class="field"><label>负载电流（A）</label><input id="qCurrent" type="number" min="0.1" step="any" value="60"></div>
 <div class="field"><label>线路单程长度（m）</label><input id="qLength" type="number" min="1" step="any" value="100"></div>
@@ -97,14 +97,23 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 <div id="qOut" class="result"></div>
 <div class="note">估算假设：使用本工具载流量页的 PVC 70℃参考数据及相同修正系数；电压降按导体电阻分量计算，忽略电抗、谐波、三相不平衡及接头电阻。该结果用于初步筛选，不是设计结论。实际项目必须按具体电缆型号、厂家载流量表、线路敷设细节及适用标准复核；长距离、大电流、启动冲击或重要负荷应进行完整电压降和短路热稳定校核。铝缆需使用匹配端子及规范压接工艺。</div>
 </div></section>
-<section id="calcHistory" class="view hidden"><div class="panel"><h2>电缆计算历史</h2><p class="desc">电缆压降、电阻与线损、载流量、截面推荐的成功计算会自动保存在本机；断网也可查看。</p><div class="actions"><button class="btn secondary" onclick="renderCalcHistory()">刷新历史</button><button class="btn danger" onclick="clearCalcHistory()">清空历史</button></div><div id="calcHistoryList" class="record-list"></div><div class="note">历史记录仅保存在当前手机 / 浏览器本地，不会自动同步到其他设备。清理网站数据或更换手机前，请先截图或另行备份重要结果。</div></div></section>
-<section id="fault" class="view hidden"><div class="panel"><h2>常见故障排查</h2><p class="desc">先确保人身安全；高压操作必须按工作票、操作票及规程执行。</p><div class="field"><label>选择故障现象</label><select id="faultType" onchange="fault()"><option value="hot">断路器 / 端子发热</option><option value="trip">低压断路器频繁跳闸</option><option value="phase">UPS 报相序错误</option><option value="neutral">零线电流异常</option><option value="temp">变压器温度偏高</option></select></div><div id="fOut" class="result" style="display:block"></div></div></section>
-<section id="check" class="view hidden"><div class="panel"><h2>配电 / 光伏工程验收清单</h2><p class="desc">勾选现场已核查项目；刷新页面后勾选状态会重置。</p><div id="checks"></div><div class="actions"><button class="btn" onclick="countChecks()">统计完成项</button><button class="btn" onclick="clearChecks()">清空</button></div><div id="ckOut" class="result"></div></div></section>
+<section id="battery" class="view hidden"><div class="panel"><h2>通信机房蓄电池后备时间计算</h2><p class="desc">按-48V直流负载、并联电池组容量及修正系数估算后备时间。</p><div class="grid">
+<div class="field"><label>开关电源直流总负载（A）</label><input id="bLoad" type="number" step="any" value="100"></div>
+<div class="field"><label>并联电池组数量（组）</label><input id="bGroups" type="number" step="1" value="2"></div>
+<div class="field"><label>单组蓄电池额定容量（Ah）</label><input id="bAh" type="number" step="any" value="500"></div>
+<div class="field"><label>电池健康系数 / 容量保持率（%）</label><input id="bHealth" type="number" step="any" value="90"></div>
+<div class="field"><label>放电综合修正系数（%）</label><input id="bFactor" type="number" step="any" value="85"></div>
+<div class="field"><label>目标后备时间（小时）</label><input id="bTarget" type="number" step="any" value="8"></div>
+</div><div class="note">默认示例：2组并联、每组500Ah、负载100A。健康系数和放电修正系数需根据电池测试结果、温度、放电倍率及厂家资料调整，不应直接套用默认值作为验收依据。</div>
+<div class="actions"><button class="btn" onclick="batteryCalc()">开始计算</button></div><div id="bOut" class="result" style="white-space:pre-wrap"></div></div></section>
+<section id="calcHistory" class="view hidden"><div class="panel"><h2>计算历史</h2><p class="desc">成功计算自动保存在本机。</p><div class="actions"><button class="btn secondary" onclick="renderCalcHistory()">刷新历史</button><button class="btn" onclick="exportHistoryWord()">导出计算历史（Word）</button><button class="btn danger" onclick="clearCalcHistory()">清空历史</button></div><div id="calcHistoryList" class="record-list"></div><div class="note">历史记录仅保存在当前手机 / 浏览器本地，不会自动同步到其他设备。清理网站数据或更换手机前，请先截图或另行备份重要结果。</div></div></section>
+<section id="fault" class="view hidden"><div class="panel"><h2>常见故障排查</h2><p class="desc">仅提供排查方向，操作须遵守安全规程。</p><div class="field"><label>选择故障现象</label><select id="faultType"></select></div><div class="note">请选择最接近的故障现象，点击“开始排查”查看现场检查顺序和注意事项。排查建议用于辅助判断，不代替设备厂家手册和现场安全规程。</div><div class="actions"><button class="btn" onclick="fault()">开始排查</button></div><div id="fOut" class="result" style="white-space:pre-wrap"></div></div></section>
+<section id="check" class="view hidden"><div class="panel"><h2>配电 / 设备工程验收清单</h2><p class="desc">勾选已完成的现场核查项目。</p><div id="checks"></div><div class="actions"><button class="btn" onclick="clearChecks()">清空勾选</button></div><div id="ckOut" class="result"></div></div></section>
 
 <section id="records" class="view hidden">
 <div class="panel">
 <h2>现场运维记录</h2>
-<p class="desc">记录巡检、故障处理、设备测量和整改情况。数据保存在当前浏览器本地。</p>
+<p class="desc">记录巡检、故障处理、设备测量和整改情况。</p>
 <div class="grid">
 <div class="field"><label>日期时间</label><input id="rDate" type="datetime-local"></div>
 <div class="field"><label>站点 / 机房名称</label><input id="rSite" placeholder="例如：盘锦移动某基站"></div>
@@ -118,12 +127,12 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 <div class="field" style="margin-top:14px"><label>现场情况 / 检查内容</label><textarea id="rDesc" rows="3" style="width:100%;border:1px solid #d7e1eb;border-radius:9px;padding:11px;font:inherit" placeholder="记录设备运行情况、测量位置、异常现象等"></textarea></div>
 <div class="field" style="margin-top:12px"><label>处理措施 / 整改内容</label><textarea id="rAction" rows="3" style="width:100%;border:1px solid #d7e1eb;border-radius:9px;padding:11px;font:inherit" placeholder="记录处理过程、材料更换、复测结果等"></textarea></div>
 <div class="field" style="margin-top:12px"><label>后续跟进 / 备注</label><textarea id="rFollow" rows="2" style="width:100%;border:1px solid #d7e1eb;border-radius:9px;padding:11px;font:inherit" placeholder="责任人、复查时间或其他备注"></textarea></div>
-<div class="actions"><button class="btn" onclick="saveRecord()">保存记录</button><button class="btn secondary" onclick="resetRecordForm()">清空表单</button></div>
+<div class="field" style="margin-top:12px"><label>现场照片（最多 9 张）</label><input id="rPhotos" type="file" accept="image/*" multiple onchange="addRecordPhotos(event)"><div id="rPhotoList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div><div class="empty" id="rPhotoCount">已添加 0 / 9 张</div></div><div class="actions"><button class="btn" onclick="saveRecord()">保存现场记录</button><button class="btn secondary" onclick="resetRecordForm()">清空表单</button></div>
 <div id="rMessage" class="result"></div>
 </div>
 <div class="panel">
 <h2>历史记录</h2><p class="desc">可按记录逐条打印，也可将全部记录整理成 PDF。</p>
-<div class="actions"><button class="btn" onclick="printRecords()">导出全部记录 / PDF</button><button class="btn secondary" onclick="renderRecords()">刷新列表</button></div>
+<div class="actions"><button class="btn" onclick="exportRecordsWord()">导出现场记录（Word）</button><button class="btn secondary" onclick="printRecords()">导出全部记录 / PDF</button><button class="btn secondary" onclick="renderRecords()">刷新列表</button></div>
 <div id="recordList" class="record-list"></div>
 </div>
 <div class="note">重要：浏览器清理网站数据、换手机或换电脑可能导致本地记录丢失。建议定期导出 PDF 备份；本工具不替代正式工单、工作票及企业记录系统。</div>
@@ -162,10 +171,11 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 </div>
 <div class="note">重要：二维码中直接编码了设备参数，任何扫到标签的人都能看到，请勿在参数或备注中填写密码、密钥等敏感信息。台账仅保存在本机浏览器，换手机或清理网站数据会丢失，请定期截图或另行备份；参数变更后需重新打印二维码标签。</div>
 </section>
-<footer>PowerOps · 现场辅助工具。计算结果仅供技术参考，不构成设计、施工或操作指令。<br><span style="display:inline-block;margin-top:6px">开发者：基础网维工具箱</span></footer></main>
+<footer>开发者：盘锦移动无线动力中心<br><span style="display:inline-block;margin-top:6px">计算结果仅供现场初步估算，不能替代设计计算、厂家数据和现行标准校核。电气作业须由具备相应资质人员按安全规程实施。</span></footer></main>
 <!-- 二维码生成库：qrcode-generator 1.4.4 by Kazuhiko Arase，MIT 许可，见 vendor/LICENSE-qrcode.txt -->
 <script src="./vendor/qrcode.min.js"></script>
 <script src="./device-codec.js"></script>
+<script src="./battery-calc.js"></script>
 <script>
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
 const n=id=>Number(document.getElementById(id).value),out=(id,s)=>{let e=document.getElementById(id);e.innerHTML=s;e.style.display='block'};
@@ -268,28 +278,88 @@ function recommendCable(){
 }
 
 function cable(){let l=n('cL'),i=n('cI'),s=n('cS'),u=n('cU'),pf=n('cPF'),rho=n('cMat');if(!(l>0&&i>=0&&s>0&&u>0&&pf>0&&pf<=1))return out('cOut','输入有误。');let d=Math.sqrt(3)*i*rho*l/s*pf;out('cOut','<strong>'+d.toFixed(2)+' V（'+(d/u*100).toFixed(2)+'%）</strong><small>按导体电阻近似估算，未计线路电抗及运行温升。</small>')}
-const faults={hot:'可能原因：接触电阻增大、螺栓松动、压接不良、负荷过大或触点老化。建议：核对负荷和三相平衡；热成像比较同类点温差；停电、验电并落实安全措施后检查连接。禁止带负荷紧固端子。',trip:'记录跳闸时间、负荷及脱扣指示；核查过载、短路、接地、绝缘下降或启动冲击。不得反复强行合闸或擅自调大保护整定值。',phase:'核对UPS输入制式和相序要求；由合格人员使用相序表核实输入端，并逐点核对端子、标识和接线图。不能只凭黄绿红颜色判断相序。',neutral:'检查三相负荷、非线性负载及三次谐波；核实N与PE是否在规定位置分开，排查下游重复连接。严禁将N与PE随意短接。',temp:'核对铭牌温升限值、测点、负荷率、环境温度和冷却条件；检查风道积尘、风机、三相不平衡及接头局部过热。不同测温位置不可直接比较。'};
-function fault(){out('fOut','<p>'+faults[document.getElementById('faultType').value]+'</p>')}
-const items=['核对设备铭牌、型号、额定电压 / 电流及设计参数','检查电缆型号、截面、敷设方式和保护管规格','检查端子压接、螺栓紧固、相色标识及相序','核查 N 线与 PE 线分设及接地连续性','检查断路器额定值、分断能力和保护整定','测量绝缘电阻、接地电阻并记录仪表及环境条件','检查浪涌保护器型号、后备保护及接地引线','核对基础尺寸、混凝土强度等级及预埋件','检查防火封堵、防水和防小动物措施','整理隐蔽工程照片、试验报告、竣工图和整改记录'];
-document.getElementById('checks').innerHTML=items.map((s,i)=>'<label class="checkrow"><input type="checkbox" class="ck"><span>'+(i+1)+'. '+s+'</span></label>').join('');
-function countChecks(){let a=[...document.querySelectorAll('.ck')],v=a.filter(x=>x.checked).length;out('ckOut','<strong>'+v+' / '+a.length+'</strong><small>已完成 '+v+' 项，未完成 '+(a.length-v)+' 项。</small>')}
-function clearChecks(){document.querySelectorAll('.ck').forEach(x=>x.checked=false);document.getElementById('ckOut').style.display='none'}
+
+function batteryCalc(){const r=BatteryCalc.computeBattery({load:n('bLoad'),groups:n('bGroups'),ah:n('bAh'),health:n('bHealth'),factor:n('bFactor'),target:n('bTarget')});if(!r.ok)return out('bOut',r.error);out('bOut',safeText(r.result))}
+const faultNames=['断路器 / 端子发热','低压断路器频繁跳闸','UPS 报相序错误','零线电流异常','变压器温度偏高','交流电压偏低 / 偏高','三相缺相 / 电压不平衡','绝缘电阻偏低 / 漏电保护动作','UPS 频繁告警 / 旁路运行','蓄电池组电压异常','发电机无法启动 / 输出异常','机房设备温度高 / 风机异常','通信电源模块故障 / 整流模块离线','动环监控数据异常 / 设备离线'];
+const faultText=[
+'先记录发热点位置、负荷电流和环境温度；用热成像对比同类端子及三相温差，检查负荷是否超额、接头是否氧化或压接不良。停电、验电并落实安全措施后检查紧固和接触面，严禁带负荷紧固。',
+'记录跳闸时间、负荷变化和脱扣器指示；核查过载、短路、接地故障、绝缘下降及电机启动冲击。检查下级回路是否有故障和保护配合是否正确。不得反复强行合闸或擅自调大整定值。',
+'先确认UPS厂家要求的输入相序和供电制式；由合格人员使用相序表核实输入端，再按图纸核对端子和标识。检查是否缺相或电压异常，不能只凭导线颜色判断相序。',
+'分别测量三相电流和N线电流，检查三相负荷不平衡、单相开关电源等非线性负载及谐波影响；核对N线连接。严禁将N与PE随意短接。',
+'核对负荷率、环境温度、测温位置和厂家温升限值；检查风道积尘、风机运行、三相不平衡及接头局部过热。结合历史温度趋势判断是否持续升温。',
+'使用合格仪表在设备进线端和重要负载端测量电压，比较空载与带载数值；检查上级供电、线路压降、接头发热及负荷突变。记录测量时间和负载，不要仅凭监控单点读数判断。',
+'测量三相线电压、相电压和电流，核查熔断器、断路器触头、电缆接头及上级电源；确认缺相位置后再处理。缺相运行可能造成电机和电源设备过热，应按规程停运故障回路。',
+'先确认漏保动作回路和报警记录；由合格人员分段隔离负载，检查电缆受潮、绝缘破损、设备滤波器泄漏及N/PE混接。绝缘测试前应按设备要求断开敏感电子设备，严禁带电测绝缘。',
+'查看UPS告警代码、输入输出电压频率、负载率和事件记录；检查输入电源质量、电池状态、风扇及散热通道。确认旁路条件和负载风险后按厂家手册处理，不要随意切换运行模式。',
+'测量整组及单体浮充电压，比较各单体差异并检查连接点温升、熔断器和电池支路电流；核对充电模块参数、环境温度和电池年限。异常单体应进一步做容量/内阻测试，不能只凭浮充电压判定容量合格。',
+'检查启动电源电压、控制回路、急停状态、燃油/机油/冷却液及启动告警；启动后核对输出电压、频率和相序。涉及燃油、旋转部件和带电输出时按发电机操作规程执行。',
+'检查空调运行模式、设定温度、滤网和回风是否受阻；核对设备进风/出风温度、风机状态及机柜风道。确认是否存在热风回流或局部热点，不能通过随意开孔破坏机房消防和密封要求。',
+'查看整流模块告警灯、模块输出电流和监控告警；检查交流输入、模块插接、直流母排电压及负载分配。更换或插拔模块前确认系统冗余和厂家热插拔要求，避免造成直流母线中断。',
+'先核对现场设备电源和运行状态，再检查通信链路、网线/光纤、端口指示、交换机供电及地址配置；对比动环主机与现场仪表读数，排除传感器损坏或通信中断。变更网络配置前做好记录和回退准备。'
+];
+document.getElementById('faultType').innerHTML=faultNames.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('');
+function fault(){const i=Number(document.getElementById('faultType').value);out('fOut','【故障现象】\n'+faultNames[i]+'\n【排查建议】\n'+faultText[i]+'\n【现场记录建议】\n记录故障发生时间、设备型号/编号、告警代码、测量数据、负载状态及处理前后变化；无法确认原因时先保留告警和测量记录，按规程升级处理。')}
+const items=[
+'核对施工图、设计变更、技术交底及设备材料清单，确认现场与批准文件一致',
+'核对设备铭牌、型号、规格、额定电压、额定电流、容量及出厂合格证',
+'检查配电柜、箱体安装位置、垂直度、水平度、固定方式及操作检修空间',
+'检查柜门开启、锁具、门板跨接软铜线及柜体保护接地',
+'检查柜内元器件型号、规格、安装方向及排列是否符合设计要求',
+'核查母排规格、相序排列、相色标识、绝缘支撑及相间/对地净距',
+'检查母排搭接面处理、连接螺栓规格、紧固标记及扭矩记录',
+'检查断路器额定电流、分断能力、脱扣器型号及上下级保护配合',
+'核对保护定值、短路/过载/接地保护功能及整定记录',
+'检查隔离开关、熔断器、接触器和剩余电流保护器动作及联锁功能',
+'检查电缆型号、芯数、截面、额定电压、阻燃等级及合格证明',
+'检查电缆桥架、线槽、保护管规格、支架间距、固定和防腐情况',
+'检查电缆敷设路径、弯曲半径、排列、分层、绑扎及机械防护',
+'检查电缆进出柜孔洞封堵、护口、固定夹及防水防火措施',
+'检查电缆终端头、中间接头制作质量、相色标识和压接可靠性',
+'检查导线端头压接、线号、端子排编号、接线图一致性及线芯余量',
+'核查N线与PE线分设、接地干线连续性及不得混接要求',
+'检查设备外壳、桥架、金属管道、柜体等保护接地连接',
+'测量接地电阻并记录测试仪器、测试点、环境及实测值',
+'按设备要求测量线路/设备绝缘电阻，记录测试电压、回路及结果',
+'核对相序、三相电压、相间电压及电源频率，检查有无缺相',
+'检查通电前绝缘、接地、紧固、回路标识及送电条件确认记录',
+'进行断路器分合闸、机械/电气联锁、急停及控制回路功能试验',
+'检查仪表、指示灯、计量回路、互感器变比/极性及二次接线',
+'检查浪涌保护器规格、状态指示、前级保护及接地引线长度',
+'检查变压器基础、固定、通风散热、温控装置及高低压连接',
+'检查UPS输入输出、旁路切换、告警、负载及电池连接和极性',
+'检查蓄电池组型号、数量、单体电压、连接扭矩及组端电压记录',
+'检查发电机启动、空载/带载试验、输出电压频率及ATS切换记录',
+'检查直流配电设备、直流电缆、连接器、极性及防水防雷措施',
+'检查防火分隔、封堵材料、消防通道、警示标识及防小动物措施',
+'检查设备编号、回路名称、危险警示、操作规程和接地标识',
+'核对试运行记录、温升/负载测量、异常告警及遗留问题清单',
+'核对竣工图、隐蔽工程记录、材料报告、试验报告、说明书及培训移交资料',
+'记录不合格项、整改责任人、整改期限、复验结果及验收签字'
+];
+document.getElementById('checks').innerHTML=items.map((t,i)=>'<label class="checkrow"><input type="checkbox" class="ck" onchange="countChecks()"><span>'+(i+1)+'. '+t+'</span></label>').join('');
+function countChecks(){let a=[...document.querySelectorAll('.ck')],v=a.filter(x=>x.checked).length;out('ckOut','已完成 '+v+' / '+a.length+' 项，未完成 '+(a.length-v)+' 项。')}
+function clearChecks(){document.querySelectorAll('.ck').forEach(x=>x.checked=false);out('ckOut','已清空勾选。')}
 
 const RECORD_KEY='powerops_site_records_v1';
 function readRecords(){try{return JSON.parse(localStorage.getItem(RECORD_KEY)||'[]')}catch(e){return []}}
 function safeText(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function recordValues(){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),date:document.getElementById('rDate').value,site:document.getElementById('rSite').value.trim(),device:document.getElementById('rDevice').value.trim(),type:document.getElementById('rType').value,status:document.getElementById('rStatus').value,voltage:document.getElementById('rVoltage').value,current:document.getElementById('rCurrent').value,temp:document.getElementById('rTemp').value,desc:document.getElementById('rDesc').value.trim(),action:document.getElementById('rAction').value.trim(),follow:document.getElementById('rFollow').value.trim()}}
-function saveRecord(){let r=recordValues();if(!r.site&&!r.device&&!r.desc&&!r.action){out('rMessage','请至少填写站点、设备、现场情况或处理措施中的一项。');return}let a=readRecords();a.unshift(r);try{localStorage.setItem(RECORD_KEY,JSON.stringify(a));out('rMessage','<strong>保存成功</strong><small>已保存在当前设备浏览器中，共 '+a.length+' 条记录。</small>');renderRecords();resetRecordForm(false)}catch(e){out('rMessage','保存失败：浏览器本地存储空间可能不足。请先导出并清理旧记录。')}}
-function resetRecordForm(clearMessage=true){['rSite','rDevice','rVoltage','rCurrent','rTemp','rDesc','rAction','rFollow'].forEach(id=>document.getElementById(id).value='');document.getElementById('rType').value='日常巡检';document.getElementById('rStatus').value='正常';setRecordDate();if(clearMessage)document.getElementById('rMessage').style.display='none'}
+function recordValues(){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),date:document.getElementById('rDate').value,site:document.getElementById('rSite').value.trim(),device:document.getElementById('rDevice').value.trim(),type:document.getElementById('rType').value,status:document.getElementById('rStatus').value,voltage:document.getElementById('rVoltage').value,current:document.getElementById('rCurrent').value,temp:document.getElementById('rTemp').value,desc:document.getElementById('rDesc').value.trim(),action:document.getElementById('rAction').value.trim(),follow:document.getElementById('rFollow').value.trim(),photos:pendingRecordPhotos.slice()}}
+
+let pendingRecordPhotos=[];
+function renderPendingPhotos(){const el=document.getElementById('rPhotoList');el.innerHTML=pendingRecordPhotos.map((src,i)=>'<span style="display:inline-block;text-align:center"><img src="'+src+'" style="width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><br><button class="btn danger" style="padding:4px 10px" onclick="removeRecordPhoto('+i+')">移除</button></span>').join('');document.getElementById('rPhotoCount').textContent='已添加 '+pendingRecordPhotos.length+' / 9 张'}
+function removeRecordPhoto(i){pendingRecordPhotos.splice(i,1);renderPendingPhotos()}
+function addRecordPhotos(event){const files=[...event.target.files].slice(0,9-pendingRecordPhotos.length);event.target.value='';files.forEach(file=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);if(pendingRecordPhotos.length<9){pendingRecordPhotos.push(c.toDataURL('image/jpeg',.8));renderPendingPhotos()}};img.onerror=()=>URL.revokeObjectURL(url);img.src=url})}
+function saveRecord(){let r=recordValues();if(!r.site&&!r.device&&!r.desc&&!r.action&&!r.photos.length){out('rMessage','请至少填写一项内容');return}let a=readRecords();a.unshift(r);try{localStorage.setItem(RECORD_KEY,JSON.stringify(a));out('rMessage','<strong>保存成功</strong><small>已保存在当前设备浏览器中，共 '+a.length+' 条记录。</small>');renderRecords();resetRecordForm(false)}catch(e){out('rMessage','保存失败：浏览器本地存储空间可能不足。请先导出并清理旧记录。')}}
+function resetRecordForm(clearMessage=true){['rSite','rDevice','rVoltage','rCurrent','rTemp','rDesc','rAction','rFollow'].forEach(id=>document.getElementById(id).value='');document.getElementById('rType').value='日常巡检';document.getElementById('rStatus').value='正常';pendingRecordPhotos=[];renderPendingPhotos();setRecordDate();if(clearMessage)document.getElementById('rMessage').style.display='none'}
 function setRecordDate(){let d=new Date(),z=n=>String(n).padStart(2,'0');document.getElementById('rDate').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
-function renderRecords(){let a=readRecords(),el=document.getElementById('recordList');if(!a.length){el.innerHTML='<div class="empty">暂时没有保存的现场记录。</div>';return}el.innerHTML=a.map((r,i)=>'<div class="record-card"><h3>'+safeText(r.site||'未填写站点')+' · '+safeText(r.type)+'</h3><div class="record-meta">'+safeText((r.date||'').replace('T',' '))+'　|　'+safeText(r.status)+'</div><p><b>设备：</b>'+safeText(r.device||'未填写')+'</p><p><b>测量：</b>'+safeText(r.voltage?('电压 '+r.voltage+' V　'):'')+safeText(r.current?('电流 '+r.current+' A　'):'')+safeText(r.temp?('温度 '+r.temp+' ℃'):'')+'</p><p><b>现场情况：</b>'+safeText(r.desc||'未填写')+'</p><p><b>处理措施：</b>'+safeText(r.action||'未填写')+'</p><p><b>后续备注：</b>'+safeText(r.follow||'无')+'</p><div class="record-actions"><button class="btn secondary" onclick="printOneRecord(\''+r.id+'\')">打印此条</button><button class="btn danger" onclick="deleteRecord(\''+r.id+'\')">删除</button></div></div>').join('')}
+function renderRecords(){let a=readRecords(),el=document.getElementById('recordList');if(!a.length){el.innerHTML='<div class="empty">暂时没有保存的现场记录。</div>';return}el.innerHTML=a.map((r,i)=>'<div class="record-card"><h3>'+safeText(r.site||'未填写站点')+' · '+safeText(r.type)+'</h3><div class="record-meta">'+safeText((r.date||'').replace('T',' '))+'　|　'+safeText(r.status)+'</div><p><b>设备：</b>'+safeText(r.device||'未填写')+'</p><p><b>测量：</b>'+safeText(r.voltage?('电压 '+r.voltage+' V　'):'')+safeText(r.current?('电流 '+r.current+' A　'):'')+safeText(r.temp?('温度 '+r.temp+' ℃'):'')+'</p><p><b>现场情况：</b>'+safeText(r.desc||'未填写')+'</p><p><b>处理措施：</b>'+safeText(r.action||'未填写')+'</p><p><b>后续备注：</b>'+safeText(r.follow||'无')+'</p>'+((r.photos&&r.photos.length)?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+r.photos.map(src=>'<img src="'+src+'" style="width:84px;height:84px;object-fit:cover;border-radius:8px">').join('')+'</div>':'')+'<div class="record-actions"><button class="btn" onclick="exportSingleReport(\''+r.id+'\')">生成巡检报告（Word）</button><button class="btn secondary" onclick="printOneRecord(\''+r.id+'\')">打印此条</button><button class="btn danger" onclick="deleteRecord(\''+r.id+'\')">删除这条记录</button></div></div>').join('')}
 function deleteRecord(id){if(!confirm('确定删除这条现场记录吗？删除后无法恢复。'))return;localStorage.setItem(RECORD_KEY,JSON.stringify(readRecords().filter(r=>r.id!==id)));renderRecords()}
 function printRecords(){let a=readRecords();if(!a.length){alert('暂无记录可导出。');return}printRecordData(a,'PowerOps 现场运维记录汇总')}
 function printOneRecord(id){let r=readRecords().find(x=>x.id===id);if(r)printRecordData([r],'PowerOps 现场运维记录')}
-function printRecordData(a,title){let rows=a.map((r,i)=>'<article><h2>记录 '+(i+1)+'：'+safeText(r.site||'未填写站点')+'</h2><table><tr><th>日期时间</th><td>'+safeText((r.date||'').replace('T',' '))+'</td><th>记录类型</th><td>'+safeText(r.type)+'</td></tr><tr><th>设备</th><td>'+safeText(r.device)+'</td><th>状态</th><td>'+safeText(r.status)+'</td></tr><tr><th>电压</th><td>'+safeText(r.voltage)+' V</td><th>电流</th><td>'+safeText(r.current)+' A</td></tr><tr><th>温度</th><td colspan="3">'+safeText(r.temp)+' ℃</td></tr><tr><th>现场情况</th><td colspan="3">'+safeText(r.desc).replace(/\n/g,'<br>')+'</td></tr><tr><th>处理措施</th><td colspan="3">'+safeText(r.action).replace(/\n/g,'<br>')+'</td></tr><tr><th>后续备注</th><td colspan="3">'+safeText(r.follow).replace(/\n/g,'<br>')+'</td></tr></table></article>').join('');let w=window.open('','_blank');if(!w){alert('浏览器拦截了打印窗口，请允许此网站弹出窗口后重试。');return}w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+title+'</title><style>body{font:14px/1.6 Arial,"Microsoft YaHei",sans-serif;color:#172536;padding:24px}h1{font-size:22px}h2{font-size:17px;margin:20px 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aebbc8;padding:8px;text-align:left;vertical-align:top}th{width:15%;background:#f1f5f8}article{page-break-inside:avoid;margin-bottom:28px}.foot{color:#667;font-size:12px;margin-top:24px}@media print{body{padding:0}button{display:none}}</style></head><body><h1>'+title+'</h1><p>导出时间：'+new Date().toLocaleString('zh-CN')+'　记录数量：'+a.length+'</p>'+rows+'<p class="foot">PowerOps 电力运维助手 · 本记录由现场人员填写，请核对数据准确性并按企业制度归档。</p><script>window.onload=function(){window.print()}<\/script></body></html>');w.document.close()}
+function printRecordData(a,title){let rows=a.map((r,i)=>'<article><h2>记录 '+(i+1)+'：'+safeText(r.site||'未填写站点')+'</h2><table><tr><th>日期时间</th><td>'+safeText((r.date||'').replace('T',' '))+'</td><th>记录类型</th><td>'+safeText(r.type)+'</td></tr><tr><th>设备</th><td>'+safeText(r.device)+'</td><th>状态</th><td>'+safeText(r.status)+'</td></tr><tr><th>电压</th><td>'+safeText(r.voltage)+' V</td><th>电流</th><td>'+safeText(r.current)+' A</td></tr><tr><th>温度</th><td colspan="3">'+safeText(r.temp)+' ℃</td></tr><tr><th>现场情况</th><td colspan="3">'+safeText(r.desc).replace(/\n/g,'<br>')+'</td></tr><tr><th>处理措施</th><td colspan="3">'+safeText(r.action).replace(/\n/g,'<br>')+'</td></tr><tr><th>后续备注</th><td colspan="3">'+safeText(r.follow).replace(/\n/g,'<br>')+'</td></tr></table>'+((r.photos||[]).map(src=>'<p><img style="max-width:620px;height:auto" src="'+src+'"/></p>').join(''))+'</article>').join('');let w=window.open('','_blank');if(!w){alert('浏览器拦截了打印窗口，请允许此网站弹出窗口后重试。');return}w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>'+title+'</title><style>body{font:14px/1.6 Arial,"Microsoft YaHei",sans-serif;color:#172536;padding:24px}h1{font-size:22px}h2{font-size:17px;margin:20px 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aebbc8;padding:8px;text-align:left;vertical-align:top}th{width:15%;background:#f1f5f8}article{page-break-inside:avoid;margin-bottom:28px}.foot{color:#667;font-size:12px;margin-top:24px}@media print{body{padding:0}button{display:none}}</style></head><body><h1>'+title+'</h1><p>导出时间：'+new Date().toLocaleString('zh-CN')+'　记录数量：'+a.length+'</p>'+rows+'<p class="foot">PowerOps 电工运维助手 · 本记录由现场人员填写，请核对数据准确性并按企业制度归档。</p><script>window.onload=function(){window.print()}<\/script></body></html>');w.document.close()}
 
 setRecordDate();renderRecords();
-power();trans();cable();fault();
+power();trans();cable();toggleLossInputs();
 
 // PWA：支持安卓安装、iPhone 添加到主屏幕，以及离线打开已缓存页面
 let deferredInstallPrompt=null;
@@ -300,25 +370,25 @@ installButton.addEventListener('click',async()=>{
  if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice.outcome==='accepted')installButton.textContent='正在安装';deferredInstallPrompt=null;return}
  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
  if(isIOS){alert('在 iPhone 上安装：请先用 Safari 打开本网站，点击底部“分享”按钮，再选择“添加到主屏幕”，最后点击“添加”。')}
- else if(window.matchMedia('(display-mode: standalone)').matches){alert('电力运维助手已经安装在手机上。')}
+ else if(window.matchMedia('(display-mode: standalone)').matches){alert('电工运维助手已经安装在手机上。')}
  else{alert('如浏览器菜单中提供“安装应用”或“添加到主屏幕”，请点击该选项完成安装。建议使用 Safari（iPhone）或 Chrome（安卓）。')}
 });
 if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('离线缓存注册失败：',err)))}
 
-// 电缆计算历史：计算成功后自动保存最近 100 条到本机
+// 计算历史：与小程序一致，全部计算器成功后自动保存最近 100 条到本机
 const CALC_HISTORY_KEY='powerops_cable_calc_history_v1';
 function readCalcHistory(){try{return JSON.parse(localStorage.getItem(CALC_HISTORY_KEY)||'[]')}catch(e){return []}}
 function renderCalcHistory(){
  const list=document.getElementById('calcHistoryList');if(!list)return;
  const items=readCalcHistory();
- if(!items.length){list.innerHTML='<div class="empty">还没有计算记录。完成一次电缆计算后，这里会自动保存。</div>';return}
+ if(!items.length){list.innerHTML='<div class="empty">暂无计算历史记录</div>';return}
  list.innerHTML=items.map((x,i)=>'<div class="record-card"><h3>'+safeText(x.type)+'</h3><div class="record-meta">'+safeText(x.time)+'</div><p><b>计算结果：</b>'+safeText(x.result)+'</p><details><summary>查看计算输入参数</summary><p>'+Object.entries(x.params||{}).map(([k,v])=>safeText(k)+'：'+safeText(v)).join('<br>')+'</p></details><div class="record-actions"><button class="btn danger" onclick="deleteCalcHistory(\''+x.id+'\')">删除此条</button></div></div>').join('');
 }
 function saveCalcHistory(type,viewId,resultId){
  const view=document.getElementById(viewId),result=document.getElementById(resultId);
  if(!view||!result||result.style.display==='none'||!result.innerText.trim())return;
  const resultText=result.innerText.trim();
- if(/输入有误|请选择有效|暂无可靠参考值|请检查/.test(resultText))return;
+ if(/输入有误|请选择有效|暂无可靠参考值|请检查|请输入整数/.test(resultText))return;
  const params={};
  view.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id)params[el.id]=el.value});
  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),time:new Date().toLocaleString('zh-CN'),type,params,result:resultText};
@@ -329,11 +399,14 @@ document.addEventListener('click',event=>{
  const view=button.closest('.view');if(!view)return;
  const label=button.textContent.trim();
  const targets={
-  cable:['电缆压降','cOut'],
-  resistance:['电缆电阻','rOut'],
-  calculateLineLoss:['电缆线损','rLossOut'],
-  ampacity:['电缆载流量','aOut'],
-  recommendCable:['电缆截面推荐','qOut']
+  power:['三相功率 / 电流计算','pOut'],
+  trans:['变压器额定电流与负载率','tOut'],
+  cable:['三相线路电压降估算','cOut'],
+  resistance:['电缆电阻与线损','rOut'],
+  calculateLineLoss:['电缆电阻与线损','rLossOut'],
+  ampacity:['铜 / 铝电缆载流量估算','aOut'],
+  recommendCable:['电缆截面自动推荐','qOut'],
+  batteryCalc:['通信机房蓄电池后备时间计算','bOut']
  };
  const match=Object.entries(targets).find(([fn])=>(button.getAttribute('onclick')||'').includes(fn));
  if(!match)return;
@@ -341,8 +414,16 @@ document.addEventListener('click',event=>{
 });
 document.querySelector('[data-tab="calcHistory"]')?.addEventListener('click',renderCalcHistory);
 function deleteCalcHistory(id){localStorage.setItem(CALC_HISTORY_KEY,JSON.stringify(readCalcHistory().filter(x=>x.id!==id)));renderCalcHistory()}
-function clearCalcHistory(){if(!confirm('确定清空全部电缆计算历史吗？此操作无法恢复。'))return;localStorage.removeItem(CALC_HISTORY_KEY);renderCalcHistory()}
+function clearCalcHistory(){if(!confirm('确定清空全部计算历史吗？'))return;localStorage.removeItem(CALC_HISTORY_KEY);renderCalcHistory()}
 renderCalcHistory();
+
+
+// Word 导出（与小程序一致生成 .doc）：浏览器下载保存
+function downloadWord(filename,html){const blob=new Blob(['\ufeff'+html],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportHistoryWord(){const items=readCalcHistory();if(!items.length){alert('暂无可导出的记录');return}const rows=items.map((x,i)=>'<h2>'+(i+1)+'. '+safeText(x.type)+'</h2><p>时间：'+safeText(x.time)+'</p><p>'+safeText(x.result).replace(/\n/g,'<br/>')+'</p><hr/>').join('');downloadWord('计算历史_'+Date.now()+'.doc','<html><head><meta charset="utf-8"><style>body{font-family:Arial,"Microsoft YaHei";font-size:12pt;line-height:1.6}h1{font-size:20pt}h2{font-size:15pt}</style></head><body><h1>计算历史</h1><p>导出时间：'+safeText(new Date().toLocaleString())+'</p>'+rows+'</body></html>')}
+function recordPhotosHtml(r){return (r.photos||[]).map(src=>'<p><img style="max-width:620px;height:auto" src="'+src+'"/></p>').join('')}
+function exportRecordsWord(){const items=readRecords();if(!items.length){alert('暂无可导出的记录');return}const rows=items.map((r,i)=>'<h2>'+(i+1)+'. '+safeText(r.site||'未填写站点')+' / '+safeText(r.device||'未填写设备')+'</h2><p>时间：'+safeText((r.date||'').replace('T',' '))+'</p><p>现场情况：'+safeText(r.desc)+'</p><p>处理措施：'+safeText(r.action)+'</p>'+recordPhotosHtml(r)+'<hr/>').join('');downloadWord('现场记录_'+Date.now()+'.doc','<html><head><meta charset="utf-8"><style>body{font-family:Arial,"Microsoft YaHei";font-size:12pt;line-height:1.6}h1{font-size:20pt}h2{font-size:15pt}img{max-width:620px}</style></head><body><h1>现场运维记录</h1><p>导出时间：'+safeText(new Date().toLocaleString())+'</p>'+rows+'</body></html>')}
+function exportSingleReport(id){const item=readRecords().find(r=>r.id===id);if(!item){alert('未找到这条现场记录');return}const esc=v=>safeText(v||'未填写').replace(/\n/g,'<br/>');const date=esc((item.date||'').replace('T',' '));const photos=(item.photos||[]).map((src,i)=>'<div class="photo"><p>现场照片 '+(i+1)+'</p><img src="'+src+'"/></div>').join('');const html='<html><head><meta charset="utf-8"><style>body{font-family:Arial,"Microsoft YaHei";font-size:12pt;line-height:1.7;color:#222}h1{text-align:center;font-size:22pt;margin:24px 0}h2{font-size:14pt;border-bottom:1px solid #888;padding-bottom:6px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:9px;text-align:left;vertical-align:top}.label{width:22%;background:#f1f4f7}img{max-width:620px;max-height:760px;height:auto}.photo{page-break-inside:avoid;margin:16px 0}.sign{margin-top:42px}</style></head><body><h1>通信动力设备现场巡检记录</h1><p style="text-align:center">巡检日期：'+date+'</p><h2>一、基本信息</h2><table><tr><td class="label">站点 / 机房名称</td><td>'+esc(item.site)+'</td><td class="label">设备名称 / 编号</td><td>'+esc(item.device)+'</td></tr><tr><td class="label">巡检日期</td><td colspan="3">'+date+'</td></tr></table><h2>二、现场检查情况</h2><p>'+esc(item.desc)+'</p><h2>三、处理措施及整改情况</h2><p>'+esc(item.action)+'</p><h2>四、现场照片</h2>'+(photos||'<p>本次未附现场照片。</p>')+'<h2>五、巡检结论及备注</h2><p>请根据现场检查结果补充结论；本报告内容依据现场录入记录自动生成。</p><div class="sign">巡检人员：________________　复核人员：________________<br/><br/>填报日期：________________</div><p style="text-align:center;margin-top:36px;font-size:10pt;color:#777">开发者：盘锦移动无线动力中心</p></body></html>';downloadWord('巡检报告_'+Date.now()+'.doc',html)}
 
 // ===== 设备台账 + 二维码参数卡 =====
 const DEVICE_KEY='powerops_devices_v1';
