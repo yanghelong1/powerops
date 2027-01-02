@@ -1,6 +1,6 @@
 # powerops
 
-电工运维助手 PowerOps：面向通信电源与配电现场的随身工具，包含网页版/PWA（`index.html`）和微信小程序版（`miniprogram/`）。网页版功能与配置已与微信小程序版对齐，并在此基础上增加了设备台账。
+电工运维助手 PowerOps：面向通信电源与配电现场的随身工具，包含网页版/PWA（`index.html`）和微信小程序版（`miniprogram/`）。网页版功能与配置已与微信小程序版对齐；设备台账 + 二维码已同步到小程序版，两端二维码互扫互通。
 
 ## 功能
 
@@ -9,7 +9,7 @@
 - 故障排查（14 类故障）、配电/设备工程验收清单（35 项）
 - 现场记录：含最多 9 张现场照片，保存在本机，可导出 Word、生成单条巡检报告（Word）或打印/PDF
 - 计算历史：全部计算器成功计算自动保存最近 100 条，可导出 Word
-- **设备台账 + 二维码参数卡**（网页版）
+- **设备台账 + 二维码参数卡**（网页版与小程序版，二维码互通）
 
 ## 设备台账 + 二维码
 
@@ -29,15 +29,15 @@
 直接用浏览器打开 `index.html` 即可（PWA 离线缓存需通过 HTTPS 部署）。设备编解码测试：
 
 ```bash
-node --test tests/device-ledger.test.js tests/miniprogram-parity.test.js
+node --test tests/device-ledger.test.js tests/miniprogram-parity.test.js tests/miniprogram-device-ledger.test.js
 ```
 
 ## 第三方库
 
-- `vendor/qrcode.min.js`：qrcode-generator 1.4.4 by Kazuhiko Arase，MIT 许可（见 `vendor/LICENSE-qrcode.txt`），本地引用以支持离线使用。
+- `vendor/qrcode.min.js` 与 `miniprogram/utils/qrcode.js`：qrcode-generator 1.4.4 by Kazuhiko Arase，MIT 许可（见各目录 LICENSE-qrcode.txt），本地引用以支持离线使用。
 
 计算结果仅供现场初步估算与技术参考，不构成设计、施工或操作指令；正式选型与整定须按厂家数据和现行标准复核。
 
 ## 网页版与小程序对齐说明
 
-网页版标签顺序、计算器默认值、故障排查与验收清单内容、页脚开发者信息均与小程序版一致；网页版额外保留 PWA 安装/离线缓存、载流量与截面推荐的敷设/成束修正选项、电阻线损的单相/三相不平衡模式、现场记录的扩展字段与打印导出，以及设备台账 + 二维码。数据均保存在本机（浏览器 localStorage / 小程序本地存储），两端不自动同步。
+网页版标签顺序、计算器默认值、故障排查与验收清单内容、页脚开发者信息均与小程序版一致；网页版额外保留 PWA 安装/离线缓存、载流量与截面推荐的敷设/成束修正选项、电阻线损的单相/三相不平衡模式、现场记录的扩展字段与打印导出，。设备台账 + 二维码两端均有：小程序版可登记台账、用 canvas 生成二维码标签并保存到相册、wx.scanCode 扫码查看参数卡并导入，二维码格式与网页版完全一致（同一 `#device=` 编码）。数据均保存在本机（浏览器 localStorage / 小程序本地存储），两端不自动同步。

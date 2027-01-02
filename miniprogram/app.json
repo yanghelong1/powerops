@@ -9,5 +9,13 @@
     "backgroundColor": "#f3f6fa"
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.camera": {
+      "desc": "用于拍摄现场设备、仪表及运维情况照片"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于保存设备二维码标签图片到相册"
+    }
+  }
 }
