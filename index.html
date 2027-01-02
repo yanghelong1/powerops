@@ -13,12 +13,24 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-size:13px;color:#536679;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #d7e1eb;border-radius:9px;padding:11px;font:inherit;background:white}
 .actions{display:flex;gap:10px;margin-top:16px}.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.result{margin-top:16px;background:#eef6fc;border:1px solid #d6e8f6;border-radius:12px;padding:14px;display:none}.result strong{font-size:22px;color:#135d91}.result small{display:block;color:#536679;margin-top:5px}.note{background:#fff8ee;padding:10px;border-left:3px solid #e2a24d;font-size:13px;margin-top:14px}.view.hidden{display:none!important}.checkrow{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}footer{text-align:center;color:#8190a0;font-size:12px;padding:16px}
 .record-list{display:grid;gap:10px;margin-top:16px}.record-card{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fbfdff}.record-card h3{margin:0 0 6px;font-size:16px}.record-meta{font-size:12px;color:var(--muted);margin-bottom:8px}.record-card p{margin:5px 0;font-size:13px;white-space:pre-wrap}.btn.secondary{background:#647789}.btn.danger{background:#a33b3b}.empty{color:var(--muted);font-size:13px;padding:14px 0}.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-@media(max-width:650px){header{padding:18px}.grid{grid-template-columns:1fr}.panel{padding:16px}}
+.field textarea{width:100%;border:1px solid #d7e1eb;border-radius:9px;padding:11px;font:inherit;background:white;resize:vertical}
+.badge{display:inline-block;background:#e8f1f8;color:#135d91;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-right:6px}
+.device-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfdff}
+.device-card h3{margin:0 0 4px;font-size:18px}
+.param-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.param-table th,.param-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.param-table th{width:110px;background:#f1f5f8;color:#536679;font-weight:600;white-space:nowrap}
+.param-table td{white-space:pre-wrap;word-break:break-word}
+.qr-box{text-align:center;margin:16px auto 4px;max-width:280px}
+.qr-box svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.qr-url{font-size:11px;color:var(--muted);word-break:break-all;margin-top:8px}
+#scanVideo{width:100%;max-width:420px;border-radius:12px;background:#000;display:block;margin-top:12px}
+@media(max-width:650px){header{padding:18px}.grid{grid-template-columns:1fr}.panel{padding:16px}.param-table th{width:86px}}
 </style></head>
 <body>
 <header><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h1>⚡ 电力运维助手 <span style="font-size:13px;color:#c8d9e7">PowerOps</span></h1><div class="sub">现场计算 · 故障排查 · 工程验收 · 随身工具箱</div></div><button id="installApp" class="btn" style="background:#fff;color:#174b70;white-space:nowrap;padding:9px 12px">安装到手机</button></div></header>
 <main>
-<nav class="tabs"><button class="tab active" data-tab="power">电气计算</button><button class="tab" data-tab="transformer">变压器</button><button class="tab" data-tab="cable">电缆压降</button><button class="tab" data-tab="resistance">电缆电阻</button><button class="tab" data-tab="ampacity">载流量</button><button class="tab" data-tab="recommend">截面推荐</button><button class="tab" data-tab="calcHistory">计算历史</button><button class="tab" data-tab="fault">故障排查</button><button class="tab" data-tab="check">工程验收</button><button class="tab" data-tab="records">现场记录</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="power">电气计算</button><button class="tab" data-tab="transformer">变压器</button><button class="tab" data-tab="cable">电缆压降</button><button class="tab" data-tab="resistance">电缆电阻</button><button class="tab" data-tab="ampacity">载流量</button><button class="tab" data-tab="recommend">截面推荐</button><button class="tab" data-tab="calcHistory">计算历史</button><button class="tab" data-tab="fault">故障排查</button><button class="tab" data-tab="check">工程验收</button><button class="tab" data-tab="records">现场记录</button><button class="tab" data-tab="devices">设备台账</button></nav>
 <section id="power" class="view"><div class="panel"><h2>三相功率 / 电流计算</h2><p class="desc">按对称三相交流系统估算，效率按设备铭牌或实测值输入。</p><div class="grid">
 <div class="field"><label>线电压 U（V）</label><input id="pU" type="number" value="380"></div><div class="field"><label>有功功率 P（kW）</label><input id="pP" type="number" value="30"></div><div class="field"><label>功率因数 cosφ</label><input id="pPF" type="number" value=".85" step=".01"></div><div class="field"><label>效率 η（%）</label><input id="pEff" type="number" value="95"></div></div><div class="actions"><button class="btn" onclick="power()">计算电流</button></div><div id="pOut" class="result"></div></div></section>
 <section id="transformer" class="view hidden"><div class="panel"><h2>变压器额定电流与负载率</h2><p class="desc">适用于三相变压器容量及低压侧电流快速估算。</p><div class="grid"><div class="field"><label>容量（kVA）</label><input id="tKva" type="number" value="630"></div><div class="field"><label>低压线电压（V）</label><input id="tV" type="number" value="400"></div><div class="field"><label>实测线电流（A）</label><input id="tA" type="number" value="500"></div></div><div class="actions"><button class="btn" onclick="trans()">计算</button></div><div id="tOut" class="result"></div><div class="note">实际允许负载还需结合铭牌、环境温度、冷却方式、谐波及运行规程判断。</div></div></section>
@@ -116,7 +128,44 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 </div>
 <div class="note">重要：浏览器清理网站数据、换手机或换电脑可能导致本地记录丢失。建议定期导出 PDF 备份；本工具不替代正式工单、工作票及企业记录系统。</div>
 </section>
+<section id="devices" class="view hidden">
+<div class="panel" id="deviceCardPanel" style="display:none"></div>
+<div class="panel">
+<h2>设备台账</h2>
+<p class="desc">登记开关电源、蓄电池组、断路器等设备，生成二维码标签贴到设备上；任何手机扫码即可打开设备参数卡。台账数据保存在当前浏览器本地。</p>
+<div class="grid">
+<div class="field"><label>设备编号 *</label><input id="dCode" maxlength="64" placeholder="例如：PS-01 / 电池组A"></div>
+<div class="field"><label>设备名称</label><input id="dName" maxlength="128" placeholder="例如：1号开关电源柜"></div>
+<div class="field"><label>设备类型</label><select id="dType"><option>开关电源</option><option>蓄电池组</option><option>整流模块</option><option>断路器</option><option>UPS</option><option>变压器</option><option>空调</option><option>其他</option></select></div>
+<div class="field"><label>站点 / 机房</label><input id="dSite" maxlength="128" placeholder="例如：盘锦移动某机房"></div>
+<div class="field"><label>安装位置</label><input id="dLocation" maxlength="128" placeholder="例如：电源室东侧第2排"></div>
+<div class="field"><label>厂家 / 型号</label><input id="dModel" maxlength="128" placeholder="例如：华为 TP48300"></div>
+<div class="field"><label>投运日期</label><input id="dInstallDate" type="date"></div>
+<div class="field"><label>巡检周期（天）</label><input id="dCycle" type="number" min="1" max="3650" step="1" placeholder="例如：30"></div>
+</div>
+<div class="field" style="margin-top:14px"><label>额定参数 / 关键设置</label><textarea id="dParams" rows="3" maxlength="1000" placeholder="例如：-48V系统，整流模块 50A×6，浮充53.5V，一次下电46.0V，二次下电43.2V"></textarea></div>
+<div class="field" style="margin-top:12px"><label>备注</label><textarea id="dNote" rows="2" maxlength="500" placeholder="维护要点、注意事项等（勿填写密码等敏感信息）"></textarea></div>
+<div class="actions"><button class="btn" id="dSaveBtn" onclick="saveDevice()">保存到台账</button><button class="btn secondary" onclick="resetDeviceForm()">清空 / 取消编辑</button></div>
+<div id="dMessage" class="result"></div>
+</div>
+<div class="panel">
+<h2>扫码查看参数卡</h2>
+<p class="desc">扫描设备上的二维码标签，直接打开该设备的参数卡。</p>
+<div class="actions"><button class="btn" id="scanBtn" onclick="startDeviceScan()">打开摄像头扫码</button><button class="btn danger" id="scanStopBtn" style="display:none" onclick="stopDeviceScan()">停止扫码</button></div>
+<video id="scanVideo" style="display:none" playsinline muted></video>
+<div id="scanMessage" class="result"></div>
+</div>
+<div class="panel">
+<h2>台账列表</h2>
+<div class="field"><label>搜索（编号 / 名称 / 站点 / 型号 / 类型）</label><input id="dSearch" placeholder="输入关键字筛选" oninput="renderDevices()"></div>
+<div id="deviceList" class="record-list"></div>
+</div>
+<div class="note">重要：二维码中直接编码了设备参数，任何扫到标签的人都能看到，请勿在参数或备注中填写密码、密钥等敏感信息。台账仅保存在本机浏览器，换手机或清理网站数据会丢失，请定期截图或另行备份；参数变更后需重新打印二维码标签。</div>
+</section>
 <footer>PowerOps · 现场辅助工具。计算结果仅供技术参考，不构成设计、施工或操作指令。<br><span style="display:inline-block;margin-top:6px">开发者：基础网维工具箱</span></footer></main>
+<!-- 二维码生成库：qrcode-generator 1.4.4 by Kazuhiko Arase，MIT 许可，见 vendor/LICENSE-qrcode.txt -->
+<script src="./vendor/qrcode.min.js"></script>
+<script src="./device-codec.js"></script>
 <script>
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
 const n=id=>Number(document.getElementById(id).value),out=(id,s)=>{let e=document.getElementById(id);e.innerHTML=s;e.style.display='block'};
@@ -294,4 +343,188 @@ document.querySelector('[data-tab="calcHistory"]')?.addEventListener('click',ren
 function deleteCalcHistory(id){localStorage.setItem(CALC_HISTORY_KEY,JSON.stringify(readCalcHistory().filter(x=>x.id!==id)));renderCalcHistory()}
 function clearCalcHistory(){if(!confirm('确定清空全部电缆计算历史吗？此操作无法恢复。'))return;localStorage.removeItem(CALC_HISTORY_KEY);renderCalcHistory()}
 renderCalcHistory();
+
+// ===== 设备台账 + 二维码参数卡 =====
+const DEVICE_KEY='powerops_devices_v1';
+let editingDeviceId='';
+let scannedDevice=null;
+let currentCardDevice=null;
+function readDevices(){try{const a=JSON.parse(localStorage.getItem(DEVICE_KEY)||'[]');return Array.isArray(a)?a.map(d=>DeviceCodec.sanitizeDevice(d)).filter(Boolean):[]}catch(e){return []}}
+function writeDevices(a){localStorage.setItem(DEVICE_KEY,JSON.stringify(a))}
+function activateTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id))}
+function deviceFormValues(){return DeviceCodec.sanitizeDevice({id:editingDeviceId||(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),code:document.getElementById('dCode').value,name:document.getElementById('dName').value,type:document.getElementById('dType').value,site:document.getElementById('dSite').value,location:document.getElementById('dLocation').value,model:document.getElementById('dModel').value,params:document.getElementById('dParams').value,installDate:document.getElementById('dInstallDate').value,cycleDays:document.getElementById('dCycle').value,note:document.getElementById('dNote').value})}
+function saveDevice(){
+ const device=deviceFormValues();
+ if(!device.code&&!device.name){out('dMessage','请至少填写设备编号或设备名称。');return}
+ const devices=readDevices();
+ const dup=devices.find(d=>d.code&&device.code&&d.code===device.code&&d.id!==device.id);
+ if(dup&&!confirm('台账中已有编号为「'+device.code+'」的设备，仍要保存吗？'))return;
+ const idx=devices.findIndex(d=>d.id===device.id);
+ if(idx>=0)devices[idx]=device;else devices.unshift(device);
+ try{writeDevices(devices)}catch(e){out('dMessage','保存失败：浏览器本地存储空间可能不足。');return}
+ out('dMessage','<strong>保存成功</strong><small>台账共 '+devices.length+' 台设备。点击列表中的「参数卡 / 二维码」可生成标签。</small>');
+ resetDeviceForm(false);renderDevices();showDeviceCard(device,false);
+}
+function resetDeviceForm(clearMessage=true){
+ editingDeviceId='';
+ ['dCode','dName','dSite','dLocation','dModel','dParams','dInstallDate','dCycle','dNote'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('dType').value='开关电源';
+ document.getElementById('dSaveBtn').textContent='保存到台账';
+ if(clearMessage)document.getElementById('dMessage').style.display='none';
+}
+function editDevice(id){
+ const d=readDevices().find(x=>x.id===id);if(!d)return;
+ editingDeviceId=d.id;
+ document.getElementById('dCode').value=d.code;document.getElementById('dName').value=d.name;
+ document.getElementById('dType').value=d.type;document.getElementById('dSite').value=d.site;
+ document.getElementById('dLocation').value=d.location;document.getElementById('dModel').value=d.model;
+ document.getElementById('dParams').value=d.params;document.getElementById('dInstallDate').value=d.installDate;
+ document.getElementById('dCycle').value=d.cycleDays;document.getElementById('dNote').value=d.note;
+ document.getElementById('dSaveBtn').textContent='保存修改';
+ document.getElementById('devices').scrollIntoView({behavior:'smooth'});
+}
+function deleteDevice(id){
+ const d=readDevices().find(x=>x.id===id);
+ if(!confirm('确定从台账删除「'+(d?(d.name||d.code):'')+'」吗？已打印的二维码标签仍可扫码查看参数。'))return;
+ writeDevices(readDevices().filter(x=>x.id!==id));
+ if(editingDeviceId===id)resetDeviceForm();
+ renderDevices();
+}
+function renderDevices(){
+ const el=document.getElementById('deviceList');if(!el)return;
+ const keyword=(document.getElementById('dSearch').value||'').trim().toLowerCase();
+ const devices=readDevices().filter(d=>!keyword||[d.code,d.name,d.site,d.model,d.type,d.location].join(' ').toLowerCase().includes(keyword));
+ if(!devices.length){el.innerHTML='<div class="empty">'+(keyword?'没有匹配的设备。':'台账还是空的，先在上方登记第一台设备。')+'</div>';return}
+ el.innerHTML=devices.map(d=>'<div class="record-card"><h3>'+safeText(d.name||d.code)+'</h3><div class="record-meta"><span class="badge">'+safeText(d.type)+'</span>'+safeText(d.code?'编号 '+d.code:'')+(d.site?'　|　'+safeText(d.site):'')+'</div>'
+  +(d.model?'<p><b>厂家/型号：</b>'+safeText(d.model)+'</p>':'')
+  +(d.location?'<p><b>位置：</b>'+safeText(d.location)+'</p>':'')
+  +(d.params?'<p><b>参数：</b>'+safeText(d.params)+'</p>':'')
+  +'<div class="record-actions"><button class="btn" data-device-action="card" data-device-id="'+safeText(d.id)+'">参数卡 / 二维码</button><button class="btn secondary" data-device-action="edit" data-device-id="'+safeText(d.id)+'">编辑</button><button class="btn danger" data-device-action="delete" data-device-id="'+safeText(d.id)+'">删除</button></div></div>').join('');
+}
+document.getElementById('deviceList').addEventListener('click',event=>{
+ const btn=event.target.closest('button[data-device-action]');if(!btn)return;
+ const id=btn.dataset.deviceId;
+ if(btn.dataset.deviceAction==='card'){const d=readDevices().find(x=>x.id===id);if(d)showDeviceCard(d,false)}
+ else if(btn.dataset.deviceAction==='edit')editDevice(id);
+ else if(btn.dataset.deviceAction==='delete')deleteDevice(id);
+});
+function deviceBaseUrl(){return location.href.split('#')[0]}
+function makeQrSvg(url){
+ if(typeof qrcode==='undefined')throw new Error('二维码库未加载');
+ if(typeof qrcode.stringToBytesFuncs!=='undefined'&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+ const qr=qrcode(0,'M');qr.addData(url);qr.make();
+ return qr.createSvgTag({cellSize:5,margin:20,scalable:true});
+}
+function deviceParamRows(d){
+ const rows=[['设备编号',d.code],['设备名称',d.name],['设备类型',d.type],['站点 / 机房',d.site],['安装位置',d.location],['厂家 / 型号',d.model],['额定参数 / 关键设置',d.params],['投运日期',d.installDate],['巡检周期',d.cycleDays?d.cycleDays+' 天':''],['备注',d.note]];
+ return rows.filter(r=>r[1]).map(r=>'<tr><th>'+safeText(r[0])+'</th><td>'+safeText(r[1])+'</td></tr>').join('');
+}
+function showDeviceCard(device,fromScan){
+ const d=DeviceCodec.sanitizeDevice(device);if(!d)return;
+ currentCardDevice=d;
+ scannedDevice=fromScan?d:null;
+ const panel=document.getElementById('deviceCardPanel');
+ const built=DeviceCodec.buildDeviceUrl(deviceBaseUrl(),d);
+ let qrHtml='';
+ if(built.tooLong){
+  qrHtml='<div class="note">设备参数过长（链接 '+built.length+' 字符，上限 '+built.limit+'），生成的二维码会过密难以扫描。请精简「额定参数」或「备注」后再生成标签；参数卡本身仍可查看。</div>';
+ }else{
+  try{qrHtml='<div class="qr-box">'+makeQrSvg(built.url)+'<div class="qr-url">'+safeText(built.url)+'</div></div>'}
+  catch(e){qrHtml='<div class="note">二维码生成失败：'+safeText(e.message||e)+'。请精简参数后重试。</div>'}
+ }
+ const inLedger=readDevices().some(x=>x.id===d.id);
+ panel.innerHTML='<h2>'+(fromScan?'扫码参数卡':'设备参数卡')+'</h2><div class="device-card"><h3>'+safeText(d.name||d.code)+'</h3><div class="record-meta"><span class="badge">'+safeText(d.type)+'</span>'+safeText(d.code?'编号 '+d.code:'')+(d.site?'　|　'+safeText(d.site):'')+'</div><table class="param-table">'+deviceParamRows(d)+'</table>'+qrHtml+'</div>'
+  +'<div class="actions"><button class="btn" onclick="printDeviceLabel()">打印二维码标签</button>'
+  +(fromScan?(inLedger?'<button class="btn secondary" disabled>已在我的台账中</button>':'<button class="btn secondary" onclick="importScannedDevice()">导入到我的台账</button>'):'')
+  +'<button class="btn secondary" onclick="closeDeviceCard()">关闭参数卡</button></div>'
+  +'<div id="cardMessage" class="result"></div>';
+ panel.style.display='block';
+ panel.scrollIntoView({behavior:'smooth'});
+}
+function closeDeviceCard(){document.getElementById('deviceCardPanel').style.display='none';currentCardDevice=null;scannedDevice=null;if(location.hash.startsWith('#device='))history.replaceState(null,'',location.pathname+location.search)}
+function importScannedDevice(){
+ if(!scannedDevice)return;
+ const devices=readDevices();
+ if(devices.some(x=>x.id===scannedDevice.id)){out('cardMessage','这台设备已在你的台账中。');return}
+ const device=Object.assign({},scannedDevice);
+ if(!device.id||devices.some(x=>x.id===device.id))device.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ devices.unshift(device);
+ try{writeDevices(devices)}catch(e){out('cardMessage','导入失败：浏览器本地存储空间可能不足。');return}
+ renderDevices();showDeviceCard(device,false);
+ out('cardMessage','<strong>导入成功</strong><small>已加入本机台账。注意：本机台账与标签参数是两份数据，修改后需重新打印标签。</small>');
+}
+function printDeviceLabel(){
+ const d=currentCardDevice;if(!d)return;
+ const built=DeviceCodec.buildDeviceUrl(deviceBaseUrl(),d);
+ if(built.tooLong){alert('设备参数过长，二维码过密难以扫描。请精简参数后再打印标签。');return}
+ let svg;
+ try{svg=makeQrSvg(built.url)}catch(e){alert('二维码生成失败：'+(e.message||e));return}
+ const w=window.open('','_blank');
+ if(!w){alert('浏览器拦截了打印窗口，请允许此网站弹出窗口后重试。');return}
+ w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>设备二维码标签</title><style>body{font:14px/1.5 Arial,"Microsoft YaHei",sans-serif;color:#172536;display:flex;justify-content:center;padding:24px}.label{border:2px solid #10243a;border-radius:14px;padding:18px 22px;text-align:center;width:300px}h1{font-size:19px;margin:0 0 4px}.meta{color:#536679;font-size:13px;margin-bottom:10px}.qr svg{width:230px;height:230px}.hint{font-size:12px;color:#536679;margin-top:8px}@media print{body{padding:0}button{display:none}}</style></head><body><div class="label"><h1>'+safeText(d.name||d.code)+'</h1><div class="meta">'+safeText(d.type)+(d.code?'　|　编号 '+safeText(d.code):'')+(d.site?'<br>'+safeText(d.site):'')+'</div><div class="qr">'+svg+'</div><div class="hint">扫码查看设备参数卡 · PowerOps</div></div><script>window.onload=function(){window.print()}<\/script></body></html>');
+ w.document.close();
+}
+// 打开带 #device= 的链接时自动展示参数卡
+function handleDeviceHash(){
+ const payload=DeviceCodec.extractPayload(location.hash);
+ if(!payload)return;
+ activateTab('devices');
+ try{showDeviceCard(DeviceCodec.decodeDevice(payload),true)}
+ catch(e){out('dMessage','二维码数据无法识别：'+safeText(e.message||e)+'。请确认标签完整、未被遮挡后重新扫码。')}
+}
+window.addEventListener('hashchange',handleDeviceHash);
+// 页内扫码（BarcodeDetector + 摄像头）；不支持时提示用手机相机
+let scanStream=null,scanTimer=null,scanDetector=null;
+async function startDeviceScan(){
+ const msg=document.getElementById('scanMessage');
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  out('scanMessage','当前浏览器不支持页内扫码。请直接用手机相机扫描设备二维码标签，打开链接即可查看参数卡（iPhone 用 Safari、安卓用 Chrome 打开效果最佳）。');
+  return;
+ }
+ try{
+  const formats=await BarcodeDetector.getSupportedFormats();
+  if(!formats.includes('qr_code'))throw new Error('不支持二维码识别');
+  scanDetector=new BarcodeDetector({formats:['qr_code']});
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+ }catch(e){
+  out('scanMessage','无法打开摄像头（'+safeText(e.message||e)+'）。请检查摄像头权限，或直接用手机相机扫码打开链接。');
+  return;
+ }
+ const video=document.getElementById('scanVideo');
+ video.srcObject=scanStream;video.style.display='block';
+ document.getElementById('scanBtn').style.display='none';
+ document.getElementById('scanStopBtn').style.display='inline-block';
+ out('scanMessage','请将设备二维码对准摄像头…');
+ await video.play().catch(()=>{});
+ scanTimer=setInterval(async()=>{
+  if(!scanDetector||video.readyState<2)return;
+  try{
+   const codes=await scanDetector.detect(video);
+   if(codes.length)handleScannedText(codes[0].rawValue||'');
+  }catch(e){/* 单帧识别失败忽略，继续下一帧 */}
+ },350);
+}
+function stopDeviceScan(){
+ if(scanTimer){clearInterval(scanTimer);scanTimer=null}
+ if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+ scanDetector=null;
+ const video=document.getElementById('scanVideo');
+ video.pause();video.srcObject=null;video.style.display='none';
+ document.getElementById('scanBtn').style.display='inline-block';
+ document.getElementById('scanStopBtn').style.display='none';
+}
+function handleScannedText(text){
+ const payload=DeviceCodec.extractPayload(text);
+ if(!payload){out('scanMessage','扫到的内容不是 PowerOps 设备二维码，请对准设备标签重试。');return}
+ stopDeviceScan();
+ try{
+  const device=DeviceCodec.decodeDevice(payload);
+  history.replaceState(null,'',location.pathname+location.search+'#device='+payload);
+  showDeviceCard(device,true);
+  out('scanMessage','<strong>扫码成功</strong><small>已打开设备参数卡。</small>');
+ }catch(e){out('scanMessage','二维码数据无法识别：'+safeText(e.message||e))}
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab!=='devices')stopDeviceScan()}));
+renderDevices();
+handleDeviceHash();
 </script></body></html>
