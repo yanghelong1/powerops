@@ -17,8 +17,8 @@
 
 1. 打开网页版「设备台账」标签，登记设备编号、名称、类型（开关电源/蓄电池组/整流模块/断路器/UPS/变压器/空调/其他）、站点、位置、厂家型号、额定参数、投运日期、巡检周期和备注，保存到本机台账（localStorage）。
 2. 在台账列表点击「参数卡 / 二维码」，生成二维码标签并打印，贴到设备上。
-3. 任何手机扫码打开链接，即可看到该设备的参数卡——参数直接编码在二维码链接的 `#device=` 参数中，不依赖扫码手机里是否有台账，也不需要服务器。扫码后可一键「导入到我的台账」。
-4. 支持页内扫码（浏览器需支持 BarcodeDetector + 摄像头，如安卓 Chrome）；不支持时用手机相机扫码打开链接即可。
+3. 任何手机扫码打开链接，即可看到该设备的参数卡——参数直接编码在二维码链接的 `#device=` 参数中，不依赖扫码手机里是否有台账，也不需要服务器。**扫码打开的是只读参数卡**：只显示该设备参数，不显示导航、表单、台账列表和导入等操作入口，陌生人只能看；二维码数据损坏时只显示「参数卡无效」提示。直接打开网址（不带 `#device=`）仍是完整工具。
+4. 自己管理台账时，可在小程序里扫码导入，或在网页版完整工具内用页内扫码（浏览器需支持 BarcodeDetector + 摄像头，如安卓 Chrome）导入；不支持页内扫码时用手机相机扫码打开只读参数卡即可。
 
 注意事项：
 
@@ -31,7 +31,7 @@
 直接用浏览器打开 `index.html` 即可（PWA 离线缓存需通过 HTTPS 部署）。设备编解码测试：
 
 ```bash
-node --test tests/device-ledger.test.js tests/miniprogram-parity.test.js tests/miniprogram-device-ledger.test.js
+node --test tests/device-ledger.test.js tests/miniprogram-parity.test.js tests/miniprogram-device-ledger.test.js tests/readonly-scan.test.js
 ```
 
 ## 第三方库

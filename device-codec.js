@@ -152,6 +152,20 @@
     return null;
   }
 
+  // 扫码只读判定：链接带 #device=（哪怕数据损坏）一律只读，
+  // 陌生人扫码只能看参数卡；无 #device= 的直接访问才是完整工具。
+  // 返回 {mode:'full'} | {mode:'readonly', device} | {mode:'readonly-error', error}
+  function resolveScanMode(hash) {
+    if (typeof hash !== 'string' || hash.indexOf('#device=') < 0) return { mode: 'full' };
+    var payload = extractPayload(hash);
+    if (!payload) return { mode: 'readonly-error', error: '二维码数据为空' };
+    try {
+      return { mode: 'readonly', device: decodeDevice(payload) };
+    } catch (e) {
+      return { mode: 'readonly-error', error: e.message || '二维码数据无法解析' };
+    }
+  }
+
   return {
     DEVICE_TYPES: DEVICE_TYPES,
     LIMITS: LIMITS,
@@ -161,6 +175,7 @@
     encodeDevice: encodeDevice,
     decodeDevice: decodeDevice,
     buildDeviceUrl: buildDeviceUrl,
-    extractPayload: extractPayload
+    extractPayload: extractPayload,
+    resolveScanMode: resolveScanMode
   };
 });

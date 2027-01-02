@@ -1,4 +1,4 @@
-const CACHE_NAME = 'powerops-pwa-v4';
+const CACHE_NAME = 'powerops-pwa-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './device-codec.js', './battery-calc.js', './vendor/qrcode.min.js'];
 
 self.addEventListener('install', event => {

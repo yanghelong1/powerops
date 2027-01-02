@@ -25,11 +25,16 @@ h1{font-size:22px;margin:0}.sub{color:#c8d9e7;font-size:13px}main{max-width:1050
 .qr-box svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 .qr-url{font-size:11px;color:var(--muted);word-break:break-all;margin-top:8px}
 #scanVideo{width:100%;max-width:420px;border-radius:12px;background:#000;display:block;margin-top:12px}
+/* 扫码只读模式：只留品牌标题与参数卡，隐藏导航、全部功能页、页脚与安装按钮 */
+html.scan-readonly .tabs,html.scan-readonly .view,html.scan-readonly footer,html.scan-readonly #installApp,html.scan-readonly header .sub{display:none!important}
+html.scan-readonly #readonlyView{display:block!important}
 @media(max-width:650px){header{padding:18px}.grid{grid-template-columns:1fr}.panel{padding:16px}.param-table th{width:86px}}
 </style></head>
 <body>
+<script>/* 扫码链接（带 #device=）在渲染前就进入只读模式，避免完整工具一闪而过 */if(location.hash.indexOf('#device=')>=0)document.documentElement.classList.add('scan-readonly');</script>
 <header><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h1>⚡ 电工运维助手 <span style="font-size:13px;color:#c8d9e7">PowerOps</span></h1><div class="sub">现场计算 · 故障排查 · 工程验收 · 运维记录</div></div><button id="installApp" class="btn" style="background:#fff;color:#174b70;white-space:nowrap;padding:9px 12px">安装到手机</button></div></header>
 <main>
+<section id="readonlyView" class="panel" style="display:none" aria-live="polite"></section>
 <nav class="tabs"><button class="tab active" data-tab="devices">设备台账</button><button class="tab" data-tab="records">现场记录</button><button class="tab" data-tab="power">功率电流</button><button class="tab" data-tab="transformer">变压器</button><button class="tab" data-tab="cable">电压降</button><button class="tab" data-tab="resistance">电阻线损</button><button class="tab" data-tab="ampacity">载流量</button><button class="tab" data-tab="recommend">截面推荐</button><button class="tab" data-tab="battery">电池后备时间</button><button class="tab" data-tab="calcHistory">计算历史</button><button class="tab" data-tab="fault">故障排查</button><button class="tab" data-tab="check">工程验收</button></nav>
 <section id="power" class="view hidden"><div class="panel"><h2>三相功率 / 电流计算</h2><p class="desc">根据功率、电压、功率因数和效率估算电流。</p><div class="grid">
 <div class="field"><label>线电压 U（V）</label><input id="pU" type="number" value="380"></div><div class="field"><label>有功功率 P（kW）</label><input id="pP" type="number" value="30"></div><div class="field"><label>功率因数 cosφ</label><input id="pPF" type="number" value=".85" step=".01"></div><div class="field"><label>效率 η（%）</label><input id="pEff" type="number" value="95"></div></div><div class="actions"><button class="btn" onclick="power()">计算电流</button></div><div id="pOut" class="result"></div></div></section>
@@ -545,13 +550,33 @@ function printDeviceLabel(){
  w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>设备二维码标签</title><style>body{font:14px/1.5 Arial,"Microsoft YaHei",sans-serif;color:#172536;display:flex;justify-content:center;padding:24px}.label{border:2px solid #10243a;border-radius:14px;padding:18px 22px;text-align:center;width:300px}h1{font-size:19px;margin:0 0 4px}.meta{color:#536679;font-size:13px;margin-bottom:10px}.qr svg{width:230px;height:230px}.hint{font-size:12px;color:#536679;margin-top:8px}@media print{body{padding:0}button{display:none}}</style></head><body><div class="label"><h1>'+safeText(d.name||d.code)+'</h1><div class="meta">'+safeText(d.type)+(d.code?'　|　编号 '+safeText(d.code):'')+(d.site?'<br>'+safeText(d.site):'')+'</div><div class="qr">'+svg+'</div><div class="hint">扫码查看设备参数卡 · PowerOps</div></div><script>window.onload=function(){window.print()}<\/script></body></html>');
  w.document.close();
 }
-// 打开带 #device= 的链接时自动展示参数卡
+// 扫码只读模式：通过二维码链接打开时只显示参数卡，无任何操作入口。
+// 直接打开网址（无 #device=）仍是完整工具；页内扫码（已在工具内）保留导入。
+function renderReadonlyCard(device){
+ const d=DeviceCodec.sanitizeDevice(device);if(!d)return;
+ const view=document.getElementById('readonlyView');
+ view.innerHTML='<h2>设备参数卡</h2><div class="device-card"><h3>'+safeText(d.name||d.code)+'</h3><div class="record-meta"><span class="badge">'+safeText(d.type)+'</span>'+safeText(d.code?'编号 '+d.code:'')+(d.site?'　|　'+safeText(d.site):'')+'</div><table class="param-table">'+deviceParamRows(d)+'</table></div>';
+}
+function renderReadonlyError(message){
+ const view=document.getElementById('readonlyView');
+ view.innerHTML='<h2>参数卡无效</h2><div class="note">二维码数据无法识别：'+safeText(message)+'。请确认标签完整、未被遮挡后重新扫码。</div>';
+}
 function handleDeviceHash(){
- const payload=DeviceCodec.extractPayload(location.hash);
- if(!payload)return;
- activateTab('devices');
- try{showDeviceCard(DeviceCodec.decodeDevice(payload),true)}
- catch(e){out('dMessage','二维码数据无法识别：'+safeText(e.message||e)+'。请确认标签完整、未被遮挡后重新扫码。')}
+ const resolved=DeviceCodec.resolveScanMode(location.hash);
+ const view=document.getElementById('readonlyView');
+ if(resolved.mode==='full'){
+  if(document.documentElement.classList.contains('scan-readonly')){
+   document.documentElement.classList.remove('scan-readonly');
+   view.style.display='none';view.innerHTML='';
+   activateTab('devices');renderDevices();
+  }
+  return;
+ }
+ document.documentElement.classList.add('scan-readonly');
+ stopDeviceScan();
+ if(resolved.mode==='readonly')renderReadonlyCard(resolved.device);
+ else renderReadonlyError(resolved.error);
+ view.style.display='block';
 }
 window.addEventListener('hashchange',handleDeviceHash);
 // 页内扫码（BarcodeDetector + 摄像头）；不支持时提示用手机相机
@@ -606,6 +631,6 @@ function handleScannedText(text){
  }catch(e){out('scanMessage','二维码数据无法识别：'+safeText(e.message||e))}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab!=='devices')stopDeviceScan()}));
-renderDevices();
+if(DeviceCodec.resolveScanMode(location.hash).mode==='full')renderDevices();
 handleDeviceHash();
 </script></body></html>
