@@ -1,5 +1,5 @@
 <view class="page">
-  <view class="hero"><view class="brand">⚡ 电工运维助手</view><view class="sub">现场计算 · 故障排查 · 工程验收 · 运维记录</view><view class="version">PowerOps · 1.0.0</view></view>
+  <view class="hero"><view class="brand">⚡ 电工运维助手</view><view class="sub">现场计算 · 故障排查 · 工程验收 · 运维记录</view><view class="version">PowerOps</view></view>
   <scroll-view class="tabs" scroll-x><view class="tab-row"><view wx:for="{{tabs}}" wx:key="id" class="tab {{active===item.id?'active':''}}" data-id="{{item.id}}" bindtap="switchTab">{{item.name}}</view></view></scroll-view>
   <view class="panel">
     <view class="heading">{{currentTitle}}</view><view class="desc">{{currentDesc}}</view>

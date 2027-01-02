@@ -48,6 +48,21 @@ test('parity: tabs, fault items, check items, defaults present in web version', 
   assert.ok(html.includes('battery-calc.js'));
 });
 
+test('parity: tab order devices, records first; no 1.0.0 in headers (web + miniprogram)', () => {
+  const expected = ['设备台账', '现场记录', '功率电流', '变压器', '电压降', '电阻线损', '载流量', '截面推荐', '电池后备时间', '计算历史', '故障排查', '工程验收'];
+  const webTabs = [...html.matchAll(/<button class="tab[^"]*" data-tab="[^"]+">([^<]+)<\/button>/g)].map(m => m[1]);
+  assert.deepStrictEqual(webTabs, expected);
+  assert.ok(html.includes('<button class="tab active" data-tab="devices">设备台账</button>'));
+  assert.ok(html.includes('<section id="devices" class="view">'));
+  assert.ok(!html.includes('1.0.0'));
+  const miniJs = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.js'), 'utf8');
+  const miniTabs = [...miniJs.match(/tabs:\[(.*?)\],active:/s)[1].matchAll(/name:'([^']+)'/g)].map(m => m[1]);
+  assert.deepStrictEqual(miniTabs, expected);
+  assert.ok(miniJs.includes("active:'devices'"));
+  const wxml = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.wxml'), 'utf8');
+  assert.ok(!wxml.includes('1.0.0'));
+});
+
 test('parity: inline scripts compile', () => {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   assert.ok(scripts.length >= 1);
